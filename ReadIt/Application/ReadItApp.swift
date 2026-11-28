@@ -35,6 +35,9 @@ struct ReadItApp: App {
 #if BusquedaOrden
     @State private var searchSortVM: BookSearchSortViewModel
 #endif
+#if Estadisticas
+    @State private var statsVM: StatsViewModel
+#endif
 
     init() {
 #if Progreso
@@ -77,6 +80,11 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(searchSort)
         _searchSortVM = State(wrappedValue: searchSort)
 #endif
+#if Estadisticas
+        let stats = StatsViewModel()
+        PluginRegistry.shared.register(stats)
+        _statsVM = State(wrappedValue: stats)
+#endif
     }
 
     var body: some Scene {
@@ -90,6 +98,12 @@ struct ReadItApp: App {
                 if config.enableTimer {
                     ReadingTimerView()
                         .tabItem { Label("Temporizador", systemImage: "timer") }
+                }
+#endif
+#if Estadisticas
+                if config.enableStats {
+                    StatsView()
+                        .tabItem { Label("Estadísticas", systemImage: "chart.bar") }
                 }
 #endif
                 SettingsView()
@@ -120,6 +134,9 @@ struct ReadItApp: App {
 #if BusquedaOrden
             .environment(searchSortVM)
 #endif
+#if Estadisticas
+            .environment(statsVM)
+#endif
 
 #else
             NavigationSplitView {
@@ -131,6 +148,13 @@ struct ReadItApp: App {
                     if config.enableTimer {
                         NavigationLink(value: "temporizador") {
                             Label("Temporizador", systemImage: "timer")
+                        }
+                    }
+#endif
+#if Estadisticas
+                    if config.enableStats {
+                        NavigationLink(value: "estadisticas") {
+                            Label("Estadísticas", systemImage: "chart.bar")
                         }
                     }
 #endif
@@ -148,6 +172,14 @@ struct ReadItApp: App {
                         ReadingTimerView()
                     } else {
                         Text("Activa el temporizador en Ajustes")
+                    }
+#endif
+#if Estadisticas
+                case "estadisticas":
+                    if config.enableStats {
+                        StatsView()
+                    } else {
+                        Text("Activa las estadísticas en Ajustes")
                     }
 #endif
                 case "ajustes":
@@ -180,6 +212,9 @@ struct ReadItApp: App {
 #endif
 #if BusquedaOrden
             .environment(searchSortVM)
+#endif
+#if Estadisticas
+            .environment(statsVM)
 #endif
 
 #endif

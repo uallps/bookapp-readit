@@ -37,6 +37,9 @@ struct SettingsView: View {
 #if Valoraciones
                 Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)
 #endif
+#if Estadisticas
+                Toggle("Activar estadísticas", isOn: $config.enableStats)
+#endif
             }
 
 #if canImport(SwiftData)
