@@ -38,6 +38,9 @@ struct ReadItApp: App {
 #if Estadisticas
     @State private var statsVM: StatsViewModel
 #endif
+#if RetoAnual
+    @State private var challengeVM: AnnualChallengeViewModel
+#endif
 
     init() {
 #if Progreso
@@ -85,6 +88,11 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(stats)
         _statsVM = State(wrappedValue: stats)
 #endif
+#if RetoAnual
+        let challenge = AnnualChallengeViewModel()
+        PluginRegistry.shared.register(challenge)
+        _challengeVM = State(wrappedValue: challenge)
+#endif
     }
 
     var body: some Scene {
@@ -104,6 +112,12 @@ struct ReadItApp: App {
                 if config.enableStats {
                     StatsView()
                         .tabItem { Label("Estadísticas", systemImage: "chart.bar") }
+                }
+#endif
+#if RetoAnual
+                if config.enableAnnualChallenge {
+                    AnnualChallengeView()
+                        .tabItem { Label("Reto Anual", systemImage: "flag") }
                 }
 #endif
                 SettingsView()
@@ -137,6 +151,9 @@ struct ReadItApp: App {
 #if Estadisticas
             .environment(statsVM)
 #endif
+#if RetoAnual
+            .environment(challengeVM)
+#endif
 
 #else
             NavigationSplitView {
@@ -155,6 +172,13 @@ struct ReadItApp: App {
                     if config.enableStats {
                         NavigationLink(value: "estadisticas") {
                             Label("Estadísticas", systemImage: "chart.bar")
+                        }
+                    }
+#endif
+#if RetoAnual
+                    if config.enableAnnualChallenge {
+                        NavigationLink(value: "retoAnual") {
+                            Label("Reto Anual", systemImage: "flag")
                         }
                     }
 #endif
@@ -180,6 +204,14 @@ struct ReadItApp: App {
                         StatsView()
                     } else {
                         Text("Activa las estadísticas en Ajustes")
+                    }
+#endif
+#if RetoAnual
+                case "retoAnual":
+                    if config.enableAnnualChallenge {
+                        AnnualChallengeView()
+                    } else {
+                        Text("Activa el reto anual en Ajustes")
                     }
 #endif
                 case "ajustes":
@@ -215,6 +247,9 @@ struct ReadItApp: App {
 #endif
 #if Estadisticas
             .environment(statsVM)
+#endif
+#if RetoAnual
+            .environment(challengeVM)
 #endif
 
 #endif

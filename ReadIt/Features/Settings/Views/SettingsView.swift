@@ -40,6 +40,9 @@ struct SettingsView: View {
 #if Estadisticas
                 Toggle("Activar estadísticas", isOn: $config.enableStats)
 #endif
+#if RetoAnual
+                Toggle("Activar reto anual", isOn: $config.enableAnnualChallenge)
+#endif
             }
 
 #if canImport(SwiftData)
