@@ -52,10 +52,12 @@ final class AppConfig {
         didSet { store(enableRatings, forKey: "enableRatings") }
     }
 
-    // F5: Estadísticas
+#if Estadisticas
+    // F5: Estadísticas (activado por defecto bajo el flag de compilación #if Estadisticas)
     var enableStats: Bool {
         didSet { store(enableStats, forKey: "enableStats") }
     }
+#endif
 
     // O4: Temporizador en vivo (desactivado por defecto)
     var enableTimer: Bool {
@@ -104,7 +106,10 @@ final class AppConfig {
         enableContentAlerts = defaults.object(forKey: "enableContentAlerts") as? Bool ?? true
 #endif
         enableRatings = defaults.object(forKey: "enableRatings") as? Bool ?? false
-        enableStats = defaults.object(forKey: "enableStats") as? Bool ?? false
+#if Estadisticas
+        // Se inicializa a true por defecto cuando el módulo Estadisticas está compilado
+        enableStats = defaults.object(forKey: "enableStats") as? Bool ?? true
+#endif
 
         // O4: Temporizador en vivo
         enableTimer = defaults.object(forKey: "enableTimer") as? Bool ?? false
