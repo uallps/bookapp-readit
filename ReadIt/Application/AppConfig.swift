@@ -59,6 +59,13 @@ final class AppConfig {
     }
 #endif
 
+#if RetoAnual
+    // O6: Reto anual de lectura (activado por defecto bajo #if RetoAnual)
+    var enableAnnualChallenge: Bool {
+        didSet { store(enableAnnualChallenge, forKey: "enableAnnualChallenge") }
+    }
+#endif
+
     // O4: Temporizador en vivo (desactivado por defecto)
     var enableTimer: Bool {
         didSet { store(enableTimer, forKey: "enableTimer") }
@@ -109,6 +116,10 @@ final class AppConfig {
 #if Estadisticas
         // Se inicializa a true por defecto cuando el módulo Estadisticas está compilado
         enableStats = defaults.object(forKey: "enableStats") as? Bool ?? true
+#endif
+#if RetoAnual
+        // Se inicializa a true por defecto cuando el módulo RetoAnual está compilado
+        enableAnnualChallenge = defaults.object(forKey: "enableAnnualChallenge") as? Bool ?? true
 #endif
 
         // O4: Temporizador en vivo
