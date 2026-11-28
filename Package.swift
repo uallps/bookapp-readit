@@ -31,6 +31,7 @@ let package = Package(
         .trait(name: "Recordatorios", description: "Característica opcional O3: Recordatorios y avisos de vencimiento"),
         .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (requiere Progreso)", enabledTraits: ["Progreso"]),
         .trait(name: "RetoAnual", description: "Característica opcional O6: Reto anual de lectura"),
+        .trait(name: "RegistroActividad", description: "Característica opcional O9: Registro de actividad de lectura"),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),

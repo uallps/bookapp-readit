@@ -66,6 +66,13 @@ final class AppConfig {
     }
 #endif
 
+#if RegistroActividad
+    // O9: Registro de actividad de lectura (activado por defecto bajo #if RegistroActividad)
+    var enableActivityLog: Bool {
+        didSet { store(enableActivityLog, forKey: "enableActivityLog") }
+    }
+#endif
+
     // O4: Temporizador en vivo (desactivado por defecto)
     var enableTimer: Bool {
         didSet { store(enableTimer, forKey: "enableTimer") }
@@ -120,6 +127,10 @@ final class AppConfig {
 #if RetoAnual
         // Se inicializa a true por defecto cuando el módulo RetoAnual está compilado
         enableAnnualChallenge = defaults.object(forKey: "enableAnnualChallenge") as? Bool ?? true
+#endif
+#if RegistroActividad
+        // Se inicializa a true por defecto cuando el módulo RegistroActividad está compilado
+        enableActivityLog = defaults.object(forKey: "enableActivityLog") as? Bool ?? true
 #endif
 
         // O4: Temporizador en vivo
