@@ -27,6 +27,18 @@ struct BookDetailView: View {
 #endif
 
     var body: some View {
+#if os(Linux)
+        ScrollView {
+            detailForm
+        }
+        .navigationTitle(book.title.isEmpty ? "Nuevo libro" : book.title)
+#else
+        detailForm
+            .navigationTitle(book.title.isEmpty ? "Nuevo libro" : book.title)
+#endif
+    }
+
+    private var detailForm: some View {
         Form {
             Section(header: Text("Información del libro")) {
                 TextField("Título del libro", text: $book.title)
@@ -142,6 +154,12 @@ struct BookDetailView: View {
             }
 #endif
 
+#if RegistroActividad
+            if config.enableActivityLog {
+                BookActivitySectionView(bookId: book.id)
+            }
+#endif
+
 #if Valoraciones
             if config.enableRatings {
                 Section(header: Text("Valoración y reseña")) {
@@ -159,7 +177,6 @@ struct BookDetailView: View {
             }
 #endif
         }
-        .navigationTitle(book.title.isEmpty ? "Nuevo libro" : book.title)
     }
 
 }

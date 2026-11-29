@@ -43,7 +43,31 @@ struct BookListView: View {
 #endif
                     }
             } else {
-                List {
+#if os(Linux)
+                ScrollView {
+                    bookListContent
+                }
+                .toolbar {
+                    Button("Añadir libro") {
+                        viewModel.addBook()
+                    }
+                }
+                .navigationTitle("Libros")
+#else
+                bookListContent
+                    .toolbar {
+                        Button("Añadir libro") {
+                            viewModel.addBook()
+                        }
+                    }
+                    .navigationTitle("Libros")
+#endif
+            }
+        }
+    }
+
+    private var bookListContent: some View {
+        List {
 #if BusquedaOrden
                     if config.enableSearchAndSort {
                         Section {
@@ -89,14 +113,6 @@ struct BookListView: View {
                         bookRow(book: book)
                     }
                 }
-                .toolbar {
-                    Button("Añadir libro") {
-                        viewModel.addBook()
-                    }
-                }
-                .navigationTitle("Libros")
-            }
-        }
     }
 
     private var selectedBook: Book? {
