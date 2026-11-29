@@ -119,13 +119,13 @@ struct ReadItApp: App {
 #if Estadisticas
                 if config.enableStats {
                     StatsView()
-                        .tabItem { Label("Estadísticas", systemImage: "chart.bar") }
+                        .tabItem { Label("Estadísticas", systemImage: "checklist") }
                 }
 #endif
 #if RetoAnual
                 if config.enableAnnualChallenge {
                     AnnualChallengeView()
-                        .tabItem { Label("Reto Anual", systemImage: "flag") }
+                        .tabItem { Label("Reto Anual", systemImage: "star.fill") }
                 }
 #endif
 #if RegistroActividad
@@ -188,14 +188,14 @@ struct ReadItApp: App {
 #if Estadisticas
                     if config.enableStats {
                         NavigationLink(value: "estadisticas") {
-                            Label("Estadísticas", systemImage: "chart.bar")
+                            Label("Estadísticas", systemImage: "checklist")
                         }
                     }
 #endif
 #if RetoAnual
                     if config.enableAnnualChallenge {
                         NavigationLink(value: "retoAnual") {
-                            Label("Reto Anual", systemImage: "flag")
+                            Label("Reto Anual", systemImage: "star.fill")
                         }
                     }
 #endif
