@@ -43,6 +43,9 @@ struct SettingsView: View {
 #if RetoAnual
                 Toggle("Activar reto anual", isOn: $config.enableAnnualChallenge)
 #endif
+#if RegistroActividad
+                Toggle("Activar registro de actividad", isOn: $config.enableActivityLog)
+#endif
             }
 
 #if canImport(SwiftData)

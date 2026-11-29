@@ -41,6 +41,9 @@ struct ReadItApp: App {
 #if RetoAnual
     @State private var challengeVM: AnnualChallengeViewModel
 #endif
+#if RegistroActividad
+    @State private var activityVM: ActivityLogViewModel
+#endif
 
     init() {
 #if Progreso
@@ -93,6 +96,11 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(challenge)
         _challengeVM = State(wrappedValue: challenge)
 #endif
+#if RegistroActividad
+        let activity = ActivityLogViewModel()
+        PluginRegistry.shared.register(activity)
+        _activityVM = State(wrappedValue: activity)
+#endif
     }
 
     var body: some Scene {
@@ -118,6 +126,12 @@ struct ReadItApp: App {
                 if config.enableAnnualChallenge {
                     AnnualChallengeView()
                         .tabItem { Label("Reto Anual", systemImage: "flag") }
+                }
+#endif
+#if RegistroActividad
+                if config.enableActivityLog {
+                    ActivityLogView()
+                        .tabItem { Label("Actividad", systemImage: "clock") }
                 }
 #endif
                 SettingsView()
@@ -154,6 +168,9 @@ struct ReadItApp: App {
 #if RetoAnual
             .environment(challengeVM)
 #endif
+#if RegistroActividad
+            .environment(activityVM)
+#endif
 
 #else
             NavigationSplitView {
@@ -179,6 +196,13 @@ struct ReadItApp: App {
                     if config.enableAnnualChallenge {
                         NavigationLink(value: "retoAnual") {
                             Label("Reto Anual", systemImage: "flag")
+                        }
+                    }
+#endif
+#if RegistroActividad
+                    if config.enableActivityLog {
+                        NavigationLink(value: "actividad") {
+                            Label("Actividad", systemImage: "clock")
                         }
                     }
 #endif
@@ -212,6 +236,14 @@ struct ReadItApp: App {
                         AnnualChallengeView()
                     } else {
                         Text("Activa el reto anual en Ajustes")
+                    }
+#endif
+#if RegistroActividad
+                case "actividad":
+                    if config.enableActivityLog {
+                        ActivityLogView()
+                    } else {
+                        Text("Activa el registro de actividad en Ajustes")
                     }
 #endif
                 case "ajustes":
@@ -250,6 +282,9 @@ struct ReadItApp: App {
 #endif
 #if RetoAnual
             .environment(challengeVM)
+#endif
+#if RegistroActividad
+            .environment(activityVM)
 #endif
 
 #endif

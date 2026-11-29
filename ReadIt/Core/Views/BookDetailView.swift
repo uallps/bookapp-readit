@@ -142,6 +142,12 @@ struct BookDetailView: View {
             }
 #endif
 
+#if RegistroActividad
+            if config.enableActivityLog {
+                BookActivitySectionView(bookId: book.id)
+            }
+#endif
+
 #if Valoraciones
             if config.enableRatings {
                 Section(header: Text("Valoración y reseña")) {
