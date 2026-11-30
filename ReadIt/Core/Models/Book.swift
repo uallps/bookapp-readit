@@ -14,58 +14,28 @@ struct Book: Identifiable, Codable {
     var author: String?
     var state: ReadingState = .pending
 
-#if FechaObjetivo
-    // Fecha límite para terminar el libro (O2)
-    var dueDate: Date?
-#endif
-
-#if Valoraciones
-    // Valoración con estrellas y reseña (F4)
-    var rating: BookRating = BookRating()
-#endif
-
-    // Initializer base explícito
     init(
         id: UUID = UUID(),
         title: String,
         author: String? = nil,
-        state: ReadingState = .pending,
-        dueDate: Date? = nil
+        state: ReadingState = .pending
     ) {
         self.id = id
         self.title = title
         self.author = author
         self.state = state
-#if FechaObjetivo
-        self.dueDate = dueDate
-#endif
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, title, author, state
-#if FechaObjetivo
-        case dueDate
-#endif
-#if Valoraciones
-        case rating
-#endif
     }
 
-    // Decodificación defensiva sin romper los inicializadores ni la compatibilidad
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
         title = try container.decode(String.self, forKey: .title)
         author = try container.decodeIfPresent(String.self, forKey: .author)
         state = try container.decodeIfPresent(ReadingState.self, forKey: .state) ?? .pending
-
-#if FechaObjetivo
-        dueDate = try container.decodeIfPresent(Date.self, forKey: .dueDate)
-#endif
-
-#if Valoraciones
-        rating = try container.decodeIfPresent(BookRating.self, forKey: .rating) ?? BookRating()
-#endif
     }
 
     func encode(to encoder: Encoder) throws {
@@ -74,12 +44,5 @@ struct Book: Identifiable, Codable {
         try container.encode(title, forKey: .title)
         try container.encodeIfPresent(author, forKey: .author)
         try container.encode(state, forKey: .state)
-#if FechaObjetivo
-        try container.encodeIfPresent(dueDate, forKey: .dueDate)
-#endif
-#if Valoraciones
-        try container.encode(rating, forKey: .rating)
-#endif
     }
-
 }

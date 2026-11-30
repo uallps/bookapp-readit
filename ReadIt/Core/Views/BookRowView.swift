@@ -14,12 +14,14 @@ struct BookRowView: View {
 #if Categorias
     @Environment(CategoriesViewModel.self) private var categoriesVM
 #endif
-
 #if Prioridades
     @Environment(PriorityViewModel.self) private var priorityVM
 #endif
 #if AlertasContenido
     @Environment(ContentAlertsViewModel.self) private var alertsVM
+#endif
+#if FechaObjetivo
+    @Environment(DueDateViewModel.self) private var dueDateVM
 #endif
 
     var body: some View {
@@ -63,7 +65,7 @@ struct BookRowView: View {
 
 #if FechaObjetivo
                 // Fecha objetivo (O2)
-                if showDueDates, let dueDate = book.dueDate {
+                if showDueDates, let dueDate = dueDateVM.dueDate(for: book.id) {
                     Text("Vence: \(dueDate.formatted(date: .abbreviated, time: .omitted))")
                         .bookCaption()
                 }

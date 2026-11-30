@@ -44,6 +44,15 @@ struct ReadItApp: App {
 #if RegistroActividad
     @State private var activityVM: ActivityLogViewModel
 #endif
+#if Valoraciones
+    @State private var ratingsVM: RatingsViewModel
+#endif
+#if FechaObjetivo
+    @State private var dueDateVM: DueDateViewModel
+#endif
+#if Recordatorios && FechaObjetivo
+    @State private var remindersVM: RemindersViewModel
+#endif
 
     init() {
 #if Progreso
@@ -100,6 +109,21 @@ struct ReadItApp: App {
         let activity = ActivityLogViewModel()
         PluginRegistry.shared.register(activity)
         _activityVM = State(wrappedValue: activity)
+#endif
+#if Valoraciones
+        let ratings = RatingsViewModel()
+        PluginRegistry.shared.register(ratings)
+        _ratingsVM = State(wrappedValue: ratings)
+#endif
+#if FechaObjetivo
+        let dueDates = DueDateViewModel()
+        PluginRegistry.shared.register(dueDates)
+        _dueDateVM = State(wrappedValue: dueDates)
+#endif
+#if Recordatorios && FechaObjetivo
+        let reminders = RemindersViewModel()
+        PluginRegistry.shared.register(reminders)
+        _remindersVM = State(wrappedValue: reminders)
 #endif
     }
 
@@ -170,6 +194,15 @@ struct ReadItApp: App {
 #endif
 #if RegistroActividad
             .environment(activityVM)
+#endif
+#if Valoraciones
+            .environment(ratingsVM)
+#endif
+#if FechaObjetivo
+            .environment(dueDateVM)
+#endif
+#if Recordatorios && FechaObjetivo
+            .environment(remindersVM)
 #endif
 
 #else
@@ -285,6 +318,15 @@ struct ReadItApp: App {
 #endif
 #if RegistroActividad
             .environment(activityVM)
+#endif
+#if Valoraciones
+            .environment(ratingsVM)
+#endif
+#if FechaObjetivo
+            .environment(dueDateVM)
+#endif
+#if Recordatorios && FechaObjetivo
+            .environment(remindersVM)
 #endif
 
 #endif

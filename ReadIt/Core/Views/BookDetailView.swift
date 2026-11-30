@@ -26,6 +26,14 @@ struct BookDetailView: View {
     @Environment(WishlistViewModel.self) private var wishlistVM
 #endif
 
+#if Valoraciones
+    @Environment(RatingsViewModel.self) private var ratingsVM
+#endif
+
+#if FechaObjetivo
+    @Environment(DueDateViewModel.self) private var dueDateVM
+#endif
+
     var body: some View {
 #if os(Linux)
         ScrollView {
@@ -162,8 +170,13 @@ struct BookDetailView: View {
 
 #if Valoraciones
             if config.enableRatings {
+                let vm = ratingsVM
+                let bookId = book.id
                 Section(header: Text("Valoración y reseña")) {
-                    RatingView(rating: $book.rating)
+                    RatingView(rating: Binding(
+                        get: { vm.rating(for: bookId) },
+                        set: { vm.setRating($0, for: bookId) }
+                    ))
                 }
             }
 #endif
@@ -171,8 +184,13 @@ struct BookDetailView: View {
 #if FechaObjetivo
             // Fecha objetivo (O2)
             if config.showDueDates {
+                let vm = dueDateVM
+                let bookId = book.id
                 Section(header: Text("Fecha objetivo")) {
-                    DueDateView(dueDate: $book.dueDate)
+                    DueDateView(dueDate: Binding(
+                        get: { vm.dueDate(for: bookId) },
+                        set: { vm.setDueDate($0, for: bookId) }
+                    ))
                 }
             }
 #endif
