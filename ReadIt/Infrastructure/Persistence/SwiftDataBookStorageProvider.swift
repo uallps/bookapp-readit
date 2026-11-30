@@ -11,25 +11,12 @@ final class BookEntity {
     var state: ReadingState
     var position: Int
 
-#if FechaObjetivo
-    var dueDate: Date?
-#endif
-#if Valoraciones
-    var rating: BookRating
-#endif
-
     init(book: Book, position: Int) {
         self.id = book.id
         self.title = book.title
         self.author = book.author
         self.state = book.state
         self.position = position
-#if FechaObjetivo
-        self.dueDate = book.dueDate
-#endif
-#if Valoraciones
-        self.rating = book.rating
-#endif
     }
 
     func update(from book: Book, position: Int) {
@@ -37,28 +24,15 @@ final class BookEntity {
         self.author = book.author
         self.state = book.state
         self.position = position
-#if FechaObjetivo
-        self.dueDate = book.dueDate
-#endif
-#if Valoraciones
-        self.rating = book.rating
-#endif
     }
 
     var book: Book {
-        var result = Book(
+        Book(
             id: id,
             title: title,
             author: author,
             state: state
         )
-#if FechaObjetivo
-        result.dueDate = dueDate
-#endif
-#if Valoraciones
-        result.rating = rating
-#endif
-        return result
     }
 }
 
