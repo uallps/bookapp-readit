@@ -75,7 +75,7 @@ struct ReadItApp: App {
         _timerVM = State(wrappedValue: timer)
 #endif
 #if Notas
-        let notes = NotesViewModel()
+        let notes = NotesViewModel(config: config)
         PluginRegistry.shared.register(notes)
         _notesVM = State(wrappedValue: notes)
 #endif

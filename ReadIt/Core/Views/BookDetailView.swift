@@ -8,10 +8,6 @@ struct BookDetailView: View {
 #endif
     @Environment(AppConfig.self) private var config
 
-#if Notas
-    @Environment(NotesViewModel.self) private var notesVM
-#endif
-
 #if Prioridades
     @Environment(PriorityViewModel.self) private var priorityVM
 #endif
@@ -105,19 +101,6 @@ struct BookDetailView: View {
                 pluginView.view
             }
 
-#if Notas
-            if config.enableNotes {
-                let vm = notesVM
-                let bookId = book.id
-                Section {
-                    NotesListView(notes: Binding(
-                        get: { vm.getNotes(bookId: bookId) },
-                        set: { vm.setNotes($0, for: bookId) }
-                    ))
-                }
-            }
-#endif
-
 #if RegistroActividad
             if config.enableActivityLog {
                 BookActivitySectionView(bookId: book.id)
@@ -152,5 +135,4 @@ struct BookDetailView: View {
 #endif
         }
     }
-
 }

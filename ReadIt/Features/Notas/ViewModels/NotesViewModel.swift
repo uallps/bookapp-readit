@@ -10,10 +10,12 @@ final class NotesViewModel: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: NotesStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: NotesStorageProvider = JSONNotesStorageProvider()) {
+    init(config: AppConfig, storageProvider: NotesStorageProvider = JSONNotesStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await load() }
     }
@@ -24,7 +26,7 @@ final class NotesViewModel: DataPlugin {
         do {
             items = try await storageProvider.loadNotes()
         } catch {
-            print("No se han cargado las notas: (error)")
+            print("No se han cargado las notas: \(error)")
         }
     }
 
