@@ -65,6 +65,31 @@ final class PluginRegistry {
         guard P.DetailContent.self != EmptyView.self else { return nil }
         return PluginView(id: plugin.name, view: AnyView(plugin.bookDetailView(for: book)))
     }
+
+    // MARK: - Plugins de la lista (Sesión 8)
+
+    /// Los plugins que actúan sobre la lista de libros.
+    private var listPlugins: [any BookListPlugin] {
+        plugins.compactMap { $0 as? any BookListPlugin }
+    }
+
+    /// Lo que ponen encima de la lista los plugins activos, en orden de registro.
+    func bookListHeaderViews(books: [Book]) -> [PluginView] {
+        listPlugins.filter(\.isEnabled).compactMap { headerView(of: $0, books: books) }
+    }
+
+    /// Pasa los libros por el filtro de cada plugin activo, en orden de registro
+    /// (cadena de filtros: la salida de uno es la entrada del siguiente).
+    func filterBooks(_ books: [Book]) -> [Book] {
+        listPlugins.filter(\.isEnabled).reduce(books) { current, plugin in
+            plugin.filterBooks(current)
+        }
+    }
+
+    private func headerView<P: BookListPlugin>(of plugin: P, books: [Book]) -> PluginView? {
+        guard P.ListHeaderContent.self != EmptyView.self else { return nil }
+        return PluginView(id: plugin.name, view: AnyView(plugin.bookListHeaderView(books: books)))
+    }
 }
 
 /// Una vista aportada por un plugin, lista para un `ForEach`.

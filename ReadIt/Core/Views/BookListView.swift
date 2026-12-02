@@ -68,6 +68,10 @@ struct BookListView: View {
 
     private var bookListContent: some View {
         List {
+                    // Punto de extensión: lo que cada plugin de lista activo pone encima.
+                    ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
+                        pluginView.view
+                    }
 #if BusquedaOrden
                     if config.enableSearchAndSort {
                         Section {
@@ -143,7 +147,8 @@ struct BookListView: View {
 #endif
 
     private var filteredBooks: [Book] {
-        var books = viewModel.books
+        // Punto de extensión: los plugins de lista activos filtran/ordenan en cadena.
+        var books = PluginRegistry.shared.filterBooks(viewModel.books)
 #if ListaDeseos
         if showingWishlist {
             books = books.filter { wishlistVM.isInWishlist(bookId: $0.id) }
