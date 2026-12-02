@@ -1,4 +1,3 @@
-#if PersistenciaJSON
 import Foundation
 
 /// Guarda los libros en un fichero JSON en la carpeta de datos de la app (AppDataDirectory).
@@ -21,4 +20,3 @@ final class JSONStorageProvider: StorageProvider {
         try data.write(to: fileURL)
     }
 }
-#endif

@@ -1,7 +1,8 @@
 import Foundation
 
-/// Alternativas de almacenamiento (XOR): en Apple se puede elegir SwiftData;
-/// en Linux y Windows solo existe la opción por defecto (JSON / StorageFactory).
+/// O5 Persistencia (obligatoria) con dos alternativas excluyentes (XOR): JSON o SwiftData.
+/// JSON existe en todos los sistemas y es la opción por defecto; SwiftData solo en Apple.
+/// El XOR lo garantiza este enum: AppConfig guarda un único valor y se elige en Ajustes.
 enum StorageType: String, CaseIterable, Identifiable {
     case json = "JSON"
 #if canImport(SwiftData)
