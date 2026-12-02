@@ -17,8 +17,11 @@ final class ReadingTimerViewModel: FeaturePlugin {
 
     @ObservationIgnored private var timerTask: _Concurrency.Task<Void, Never>?
     @ObservationIgnored private let defaults: UserDefaults
+    /// La configuración: dice si el plugin está activo y la edita su interruptor de Ajustes.
+    @ObservationIgnored let config: AppConfig
 
-    init(defaults: UserDefaults = .standard) {
+    init(config: AppConfig, defaults: UserDefaults = .standard) {
+        self.config = config
         self.defaults = defaults
         self.totalAccumulatedSeconds = defaults.integer(forKey: "timerTotalSeconds")
     }

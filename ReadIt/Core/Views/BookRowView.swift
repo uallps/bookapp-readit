@@ -8,9 +8,6 @@ struct BookRowView: View {
 
     @Environment(AppConfig.self) private var config
 
-#if Progreso
-    @Environment(ProgressViewModel.self) private var progressVM
-#endif
 #if Categorias
     @Environment(CategoriesViewModel.self) private var categoriesVM
 #endif
@@ -71,17 +68,10 @@ struct BookRowView: View {
                 }
 #endif
 
-#if Progreso
-                if config.enableProgress {
-                    if let progress = progressVM.getProgress(bookId: book.id), progress.totalPages > 0 {
-                        let percent = Int(progress.percentage * 100)
-                        Text("Leído: \(percent)% (\(progress.currentPage)/\(progress.totalPages))")
-                            .font(.caption)
-                            .foregroundColor(.blue)
-                            .bold()
-                    }
+                // Punto de extensión: lo que aporta cada plugin activo, en orden de registro.
+                ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                    pluginView.view
                 }
-#endif
             }
 
             Spacer()

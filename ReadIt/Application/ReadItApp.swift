@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct ReadItApp: App {
     /// Una sola configuración para toda la app: la comparten Libros y Ajustes.
-    @State private var config = AppConfig()
+    @State private var config: AppConfig
     @State private var selection: String? = "libros"
 
 #if Progreso
@@ -55,8 +55,12 @@ struct ReadItApp: App {
 #endif
 
     init() {
+        // La configuración se crea aquí: los plugins de vista la necesitan al crearse.
+        let config = AppConfig()
+        _config = State(wrappedValue: config)
+
 #if Progreso
-        let progress = ProgressViewModel()
+        let progress = ProgressViewModel(config: config)
         PluginRegistry.shared.register(progress)
         _progressVM = State(wrappedValue: progress)
 #endif
@@ -66,7 +70,7 @@ struct ReadItApp: App {
         _categoriesVM = State(wrappedValue: categories)
 #endif
 #if Temporizador
-        let timer = ReadingTimerViewModel()
+        let timer = ReadingTimerViewModel(config: config)
         PluginRegistry.shared.register(timer)
         _timerVM = State(wrappedValue: timer)
 #endif

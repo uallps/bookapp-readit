@@ -14,7 +14,8 @@ struct BookProgress: Codable {
     }
 }
 
-/// Plugin de datos para gestionar el progreso de lectura
+/// Plugin de progreso de lectura. Como plugin de datos (S7) guarda y limpia su JSON;
+/// como plugin de vista (S8, ver ProgressViewPlugin.swift) aporta fila, detalle y ajuste.
 @Observable
 final class ProgressViewModel: DataPlugin {
     let name = "Progreso de lectura"
@@ -24,10 +25,13 @@ final class ProgressViewModel: DataPlugin {
         didSet { save() }
     }
 
+    /// La configuración: dice si el plugin está activo y la edita su interruptor de Ajustes.
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: ProgressStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: ProgressStorageProvider = JSONProgressStorageProvider()) {
+    init(config: AppConfig, storageProvider: ProgressStorageProvider = JSONProgressStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadProgresses() }
     }

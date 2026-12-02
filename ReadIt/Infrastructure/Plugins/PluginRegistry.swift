@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// Registro Singleton de plugins. El núcleo habla con él, nunca con un plugin concreto.
 final class PluginRegistry {
@@ -29,4 +29,48 @@ final class PluginRegistry {
             plugin.didDeleteBook(id: id)
         }
     }
+
+    // MARK: - Vistas de los plugins (Sesión 8)
+
+    /// Los plugins que aportan vistas.
+    private var viewPlugins: [any ViewPlugin] {
+        plugins.compactMap { $0 as? any ViewPlugin }
+    }
+
+    /// Lo que añaden a la fila de un libro los plugins activos, en orden de registro.
+    func bookRowViews(for book: Book) -> [PluginView] {
+        viewPlugins.filter(\.isEnabled).compactMap { rowView(of: $0, for: book) }
+    }
+
+    /// Lo que añaden al detalle de un libro los plugins activos, en orden de registro.
+    func bookDetailViews(for book: Book) -> [PluginView] {
+        viewPlugins.filter(\.isEnabled).compactMap { detailView(of: $0, for: book) }
+    }
+
+    /// Los ajustes de todos los plugins, también de los apagados: así se pueden volver a encender.
+    func settingsViews() -> [PluginView] {
+        viewPlugins.map { plugin in
+            PluginView(id: plugin.name, view: AnyView(plugin.settingsView()))
+        }
+    }
+
+    // Funciones genéricas: dentro conocemos el tipo concreto P y podemos saltar
+    // los plugins que no aportan nada en ese punto (su vista es EmptyView).
+    private func rowView<P: ViewPlugin>(of plugin: P, for book: Book) -> PluginView? {
+        guard P.RowContent.self != EmptyView.self else { return nil }
+        return PluginView(id: plugin.name, view: AnyView(plugin.bookRowView(for: book)))
+    }
+
+    private func detailView<P: ViewPlugin>(of plugin: P, for book: Book) -> PluginView? {
+        guard P.DetailContent.self != EmptyView.self else { return nil }
+        return PluginView(id: plugin.name, view: AnyView(plugin.bookDetailView(for: book)))
+    }
+}
+
+/// Una vista aportada por un plugin, lista para un `ForEach`.
+struct PluginView: Identifiable {
+    /// El nombre del plugin: no hay dos iguales.
+    let id: String
+    /// Vistas de tipos distintos guardadas con un tipo común (borrado de tipo).
+    let view: AnyView
 }

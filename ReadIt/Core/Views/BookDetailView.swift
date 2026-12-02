@@ -8,12 +8,6 @@ struct BookDetailView: View {
 #endif
     @Environment(AppConfig.self) private var config
 
-#if Progreso
-    @Environment(ProgressViewModel.self) private var progressVM
-    @State private var currentPage: Int = 0
-    @State private var totalPages: Int = 0
-#endif
-
 #if Notas
     @Environment(NotesViewModel.self) private var notesVM
 #endif
@@ -106,48 +100,10 @@ struct BookDetailView: View {
             CategoryManagementView(book: $book, availableCategories: availableCategories)
 #endif
 
-#if Progreso
-            if config.enableProgress {
-                Section(header: Text("Progreso de lectura")) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        let percent = totalPages > 0 ? (Double(currentPage) / Double(totalPages)) : 0.0
-
-                        ProgressView(value: percent)
-
-                        HStack {
-                            Text("\(Int(percent * 100))%")
-                                .font(.subheadline)
-                                .foregroundColor(.blue)
-                                .bold()
-                            Spacer()
-                            Text("\(currentPage) de \(totalPages) págs")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                        }
-
-                        Divider()
-                            .padding(.vertical, 4)
-
-                        Stepper("Páginas leídas: \(currentPage)", value: $currentPage, in: 0...max(totalPages, 10000))
-                            .onChange(of: currentPage) { _, newValue in
-                                progressVM.updateProgress(bookId: book.id, current: newValue, total: totalPages)
-                            }
-
-                        Stepper("Total de páginas: \(totalPages)", value: $totalPages, in: 0...max(totalPages, 10000))
-                            .onChange(of: totalPages) { _, newValue in
-                                progressVM.updateProgress(bookId: book.id, current: currentPage, total: newValue)
-                            }
-                    }
-                    .padding(.vertical, 5)
-                }
-                .onAppear {
-                    if let savedProgress = progressVM.getProgress(bookId: book.id) {
-                        currentPage = savedProgress.currentPage
-                        totalPages = savedProgress.totalPages
-                    }
-                }
+            // Punto de extensión: las secciones que aporta cada plugin activo, en orden de registro.
+            ForEach(PluginRegistry.shared.bookDetailViews(for: book)) { pluginView in
+                pluginView.view
             }
-#endif
 
 #if Notas
             if config.enableNotes {

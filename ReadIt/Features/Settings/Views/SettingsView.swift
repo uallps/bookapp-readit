@@ -7,6 +7,10 @@ struct SettingsView: View {
         @Bindable var config = config
         Form {
             Section(header: Text("Características")) {
+                // Punto de extensión: el ajuste de cada plugin (también de los apagados).
+                ForEach(PluginRegistry.shared.settingsViews()) { pluginView in
+                    pluginView.view
+                }
 #if FechaObjetivo
                 // Fecha objetivo (O2)
                 Toggle("Mostrar fecha objetivo", isOn: $config.showDueDates)
@@ -18,10 +22,6 @@ struct SettingsView: View {
 #if Prioridades
                 Toggle("Mostrar prioridades", isOn: $config.showPriorities)
 #endif
-#if Progreso
-                // Solo compila si el trait Progreso está activo
-                Toggle("Activar progreso de lectura", isOn: $config.enableProgress)
-#endif
 #if Categorias
                 Toggle("Activar categorías", isOn: $config.enableCategories)
 #endif
@@ -30,9 +30,6 @@ struct SettingsView: View {
 #endif
 #if AlertasContenido
                 Toggle("Mostrar alertas de contenido sensible", isOn: $config.enableContentAlerts)
-#endif
-#if Temporizador
-                Toggle("Activar temporizador de lectura", isOn: $config.enableTimer)
 #endif
 #if Valoraciones
                 Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)

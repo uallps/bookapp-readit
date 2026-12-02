@@ -1,0 +1,89 @@
+#if Progreso
+import SwiftUI
+
+// MARK: - ViewPlugin: las vistas que aporta el plugin de Progreso (Sesión 8)
+
+extension ProgressViewModel: ViewPlugin {
+    /// El ajuste «Activar progreso de lectura».
+    var isEnabled: Bool { config.enableProgress }
+
+    func bookRowView(for book: Book) -> some View {
+        ProgressRowView(progress: getProgress(bookId: book.id))
+    }
+
+    func bookDetailView(for book: Book) -> some View {
+        ProgressDetailView(bookId: book.id, progressVM: self)
+    }
+
+    func settingsView() -> some View {
+        // GTK4: capturar en una variable local antes de crear el Binding.
+        let config = self.config
+        Toggle("Activar progreso de lectura", isOn: Binding(
+            get: { config.enableProgress },
+            set: { config.enableProgress = $0 }
+        ))
+    }
+}
+
+/// «Leído: 40% (120/300)» en la fila del libro.
+struct ProgressRowView: View {
+    let progress: BookProgress?
+
+    var body: some View {
+        if let progress, progress.totalPages > 0 {
+            let percent = Int(progress.percentage * 100)
+            Text("Leído: \(percent)% (\(progress.currentPage)/\(progress.totalPages))")
+                .font(.caption)
+                .foregroundColor(.blue)
+                .bold()
+        }
+    }
+}
+
+/// Sección «Progreso de lectura» del detalle. Lee y escribe directamente en el plugin,
+/// sin @State intermedio ni onAppear/onChange.
+struct ProgressDetailView: View {
+    let bookId: UUID
+    let progressVM: ProgressViewModel
+
+    var body: some View {
+        // GTK4: capturar en variables locales antes de los Binding.
+        let vm = progressVM
+        let id = bookId
+        let currentPage = vm.getProgress(bookId: id)?.currentPage ?? 0
+        let totalPages = vm.getProgress(bookId: id)?.totalPages ?? 0
+        let percent = totalPages > 0 ? Double(currentPage) / Double(totalPages) : 0.0
+
+        Section(header: Text("Progreso de lectura")) {
+            VStack(alignment: .leading, spacing: 12) {
+                ProgressView(value: percent)
+
+                HStack {
+                    Text("\(Int(percent * 100))%")
+                        .font(.subheadline)
+                        .foregroundColor(.blue)
+                        .bold()
+                    Spacer()
+                    Text("\(currentPage) de \(totalPages) págs")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+
+                Divider()
+                    .padding(.vertical, 4)
+
+                Stepper("Páginas leídas: \(currentPage)", value: Binding(
+                    get: { vm.getProgress(bookId: id)?.currentPage ?? 0 },
+                    set: { vm.updateProgress(bookId: id, current: $0, total: vm.getProgress(bookId: id)?.totalPages ?? 0) }
+                ), in: 0...max(totalPages, 10000))
+
+                Stepper("Total de páginas: \(totalPages)", value: Binding(
+                    get: { vm.getProgress(bookId: id)?.totalPages ?? 0 },
+                    set: { vm.updateProgress(bookId: id, current: vm.getProgress(bookId: id)?.currentPage ?? 0, total: $0) }
+                ), in: 0...max(totalPages, 10000))
+            }
+            .padding(.vertical, 5)
+        }
+    }
+}
+#endif
