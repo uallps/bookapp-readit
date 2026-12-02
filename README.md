@@ -26,7 +26,7 @@
 
 ## Diagrama de caracterisiticas
 
-![Diagrama](docs/diagrama_caracteristricas.png)
+![Diagrama](docs/diagrama_caracteristicas.png)
 
 ## Diagrama de clases del sistema de plugins
 

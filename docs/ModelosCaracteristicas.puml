@@ -82,11 +82,5 @@ note on link: **XOR**
 ' ==========================================
 F5 ..> F1 : <<requires>>
 O3 ..> O2 : <<requires>>
-JSON ..> F2 : <<excludes>>
-note right of JSON
-  Exclusión justificada:
-  JSON descarta "Notas"
-  si pesan demasiado.
-end note
 
 @enduml

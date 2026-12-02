@@ -15,12 +15,12 @@ let package = Package(
     name: "ReadIt",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Prioridades).
     // En Xcode, el mismo papel lo cumple el target «ReadIt Prioridades».
+    // O5 Persistencia no es un trait: es obligatoria, JSON en todos los sistemas y
+    // SwiftData como alternativa (XOR) solo en Apple, elegida en Ajustes (ver StorageType).
     traits: [
         .trait(name: "Prioridades", description: "Característica opcional: prioridad del libro"),
         .trait(name: "Progreso", description: "Característica opcional F1: Progreso de lectura"),
         .trait(name: "Temporizador", description: "Característica opcional O4: Temporizador de lectura en vivo"),
-        .trait(name: "PersistenciaJSON", description: "Característica opcional O5 (XOR): Persistencia local en JSON"),
-        .trait(name: "PersistenciaCoreData", description: "Característica opcional O5 (XOR): Persistencia local estructurada (Core Data / Binario)"),
         .trait(name: "Notas", description: "Característica opcional F2: Notas y citas"),
         .trait(name: "Categorias", description: "Característica opcional F3: Categorías"),
         .trait(name: "AlertasContenido", description: "Característica opcional O8: Alertas de contenido sensible"),
