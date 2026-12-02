@@ -15,11 +15,12 @@ final class JSONAlertStorageProvider: AlertStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-alerts.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadAlerts() async throws -> [BookContentAlert] {
+        // Primera vez: aún no hay fichero, así que no hay datos (sin error).
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([BookContentAlert].self, from: data)
     }

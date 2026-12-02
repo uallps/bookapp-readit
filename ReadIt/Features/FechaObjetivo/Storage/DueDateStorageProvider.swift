@@ -15,11 +15,12 @@ final class JSONDueDateStorageProvider: DueDateStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-due-dates.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadDueDates() async throws -> [BookDueDate] {
+        // Primera vez: aún no hay fichero, así que no hay datos (sin error).
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([BookDueDate].self, from: data)
     }

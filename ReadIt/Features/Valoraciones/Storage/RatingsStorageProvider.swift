@@ -15,11 +15,12 @@ final class JSONRatingsStorageProvider: RatingsStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-ratings.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadRatings() async throws -> [BookRatingEntry] {
+        // Primera vez: aún no hay fichero, así que no hay datos (sin error).
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([BookRatingEntry].self, from: data)
     }
