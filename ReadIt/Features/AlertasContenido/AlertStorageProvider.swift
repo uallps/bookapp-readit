@@ -15,8 +15,7 @@ final class JSONAlertStorageProvider: AlertStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-alerts.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadAlerts() async throws -> [BookContentAlert] {

@@ -15,8 +15,7 @@ final class JSONRatingsStorageProvider: RatingsStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-ratings.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadRatings() async throws -> [BookRatingEntry] {

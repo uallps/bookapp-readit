@@ -10,8 +10,7 @@ final class JSONProgressStorageProvider: ProgressStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-progress.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadProgresses() async throws -> [BookProgress] {

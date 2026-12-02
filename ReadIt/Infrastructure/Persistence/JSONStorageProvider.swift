@@ -1,13 +1,12 @@
 #if PersistenciaJSON
 import Foundation
 
-/// Guarda los libros en un fichero JSON en la carpeta Documentos del usuario.
+/// Guarda los libros en un fichero JSON en la carpeta de datos de la app (AppDataDirectory).
 final class JSONStorageProvider: StorageProvider {
     private let fileURL: URL
 
     init(filename: String = "books.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadBooks() async throws -> [Book] {

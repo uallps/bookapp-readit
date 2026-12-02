@@ -20,11 +20,7 @@ final class JSONAnnualChallengeStorageProvider: AnnualChallengeStorageProvider {
     private let fileURL: URL
 
     init(fileName: String = "annual-challenge.json") {
-        let baseDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
-        let appDir = baseDir.appendingPathComponent("ReadIt", isDirectory: true)
-        try? FileManager.default.createDirectory(at: appDir, withIntermediateDirectories: true)
-        self.fileURL = appDir.appendingPathComponent(fileName)
+        self.fileURL = AppDataDirectory.fileURL(fileName)
     }
 
     func loadChallenge() async throws -> AnnualChallenge {

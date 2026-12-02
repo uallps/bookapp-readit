@@ -10,8 +10,7 @@ final class JSONCategoryStorageProvider: CategoryStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-categories.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadCategories() async throws -> [BookCategories] {

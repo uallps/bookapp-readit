@@ -15,8 +15,7 @@ final class JSONDueDateStorageProvider: DueDateStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "book-due-dates.json") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadDueDates() async throws -> [BookDueDate] {

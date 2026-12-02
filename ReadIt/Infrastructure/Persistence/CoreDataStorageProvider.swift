@@ -6,8 +6,7 @@ final class CoreDataStorageProvider: StorageProvider {
     private let fileURL: URL
 
     init(filename: String = "books.plist") {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+        fileURL = AppDataDirectory.fileURL(filename)
     }
 
     func loadBooks() async throws -> [Book] {
