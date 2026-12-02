@@ -1,0 +1,102 @@
+@startuml diagrama_clases_plugins
+' Diagrama de clases del sistema de plugins de ReadIt (Sesiones 7 y 8).
+' Qué protocolos cumple cada uno de los 14 plugins: tabla en el README.
+
+skinparam class {
+    BackgroundColor White
+    ArrowColor Black
+    BorderColor Black
+}
+skinparam package {
+    BackgroundColor #FAFAFA
+    BorderColor #888888
+}
+skinparam nodesep 30
+skinparam ranksep 40
+hide empty members
+
+title ReadIt – Sistema de plugins
+
+' ===== Protocolos y registro =====
+interface FeaturePlugin {
+  name: String
+}
+
+interface DataPlugin <<Observer>> {
+  willDeleteBook(book)
+  didDeleteBook(id)
+}
+
+interface ViewPlugin <<Strategy>> {
+  isEnabled: Bool
+  bookRowView(for:) -> RowContent
+  bookDetailView(for:) -> DetailContent
+  settingsView() -> SettingsContent
+}
+
+interface BookListPlugin <<Strategy>> {
+  isEnabled: Bool
+  bookListHeaderView(books:) -> ListHeaderContent
+  filterBooks([Book]) -> [Book]
+}
+
+class PluginRegistry <<Singleton>> {
+  {static} shared
+  register(plugin)
+  notifyBookWillBeDeleted(book)
+  notifyBookDidDelete(id)
+  bookRowViews(for:) -> [PluginView]
+  bookDetailViews(for:) -> [PluginView]
+  settingsViews() -> [PluginView]
+  bookListHeaderViews(books:) -> [PluginView]
+  filterBooks([Book]) -> [Book]
+}
+
+class PluginView {
+  id: String
+  view: AnyView
+}
+
+FeaturePlugin <|-- DataPlugin
+FeaturePlugin <|-- ViewPlugin
+FeaturePlugin <|-- BookListPlugin
+PluginRegistry o-- "*" FeaturePlugin
+PluginRegistry ..> PluginView
+
+' ===== Núcleo: solo conoce el registro =====
+package "Núcleo" {
+  class ReadItApp
+  class BookListView
+  class BookRowView
+  class BookDetailView
+  class SettingsView
+}
+
+ReadItApp ..> PluginRegistry : registra los plugins
+BookListView ..> PluginRegistry
+BookRowView ..> PluginRegistry
+BookDetailView ..> PluginRegistry
+SettingsView ..> PluginRegistry
+
+' ===== Ejemplo: el plugin de Progreso =====
+class ProgressViewModel {
+  name = "Progreso de lectura"
+  isEnabled: Bool
+  getProgress(bookId)
+  updateProgress(bookId, current, total)
+}
+class ProgressRowView
+class ProgressDetailView
+
+DataPlugin <|.. ProgressViewModel
+ViewPlugin <|.. ProgressViewModel
+ProgressViewModel ..> ProgressRowView
+ProgressViewModel ..> ProgressDetailView
+
+note bottom of ProgressViewModel
+  Uno de los 14 plugins. Guarda sus datos en
+  Application Support/ReadIt/book-progress.json
+  (AppDataDirectory), vinculados por bookId.
+end note
+
+@enduml

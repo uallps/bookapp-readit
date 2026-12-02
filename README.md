@@ -27,3 +27,40 @@
 ## Diagrama de caracterisiticas
 
 ![Diagrama](docs/diagrama_caracteristricas.png)
+
+## Diagrama de clases del sistema de plugins
+
+Arquitectura de plugins de las sesiones 7 y 8. Las vistas del núcleo solo dependen de `PluginRegistry`; `ReadItApp` es el único sitio que nombra cada plugin.
+
+Fuente: [`docs/DiagramaClasesPlugins.puml`](docs/DiagramaClasesPlugins.puml)
+
+![Diagrama de clases de plugins](docs/diagrama_clases_plugins.png)
+
+| Protocolo | Patrón | Para qué |
+|---|---|---|
+| `FeaturePlugin` | — | Base de todos: el nombre del plugin |
+| `DataPlugin` | Observer | Datos propios por libro; el registro le avisa al borrar un libro |
+| `ViewPlugin` | Strategy | Vistas en la fila, el detalle y Ajustes |
+| `BookListPlugin` | Strategy | Cabecera de la lista y filtros/ordenación de libros |
+| `PluginRegistry` | Singleton + Registry | Guarda los plugins y responde a cada punto de extensión |
+
+### Los 14 plugins
+
+| Plugin (clase) | Feature | Responsable | Data | View | List |
+|---|---|---|:-:|:-:|:-:|
+| `ProgressViewModel` | F1 Progreso | Jesús | ✓ | ✓ | |
+| `NotesViewModel` | F2 Notas y citas | Carmen | ✓ | ✓ | |
+| `CategoriesViewModel` | F3 Categorías | Sergio | ✓ | ✓ | ✓ |
+| `RatingsViewModel` | F4 Valoraciones | Adrián | ✓ | ✓ | |
+| `StatsViewModel` | F5 Estadísticas | Marian | ✓ | ✓ | |
+| `PriorityViewModel` | O1 Prioridades | Carmen | ✓ | ✓ | |
+| `DueDateViewModel` | O2 Fecha objetivo | Adrián | ✓ | ✓ | |
+| `RemindersViewModel` | O3 Recordatorios | Adrián | | ✓ | ✓ |
+| `ReadingTimerViewModel` | O4 Temporizador | Jesús | | ✓ | |
+| `AnnualChallengeViewModel` | O6 Reto anual | Marian | ✓ | ✓ | |
+| `WishlistViewModel` | O7 Lista de deseos | Carmen | ✓ | ✓ | ✓ |
+| `ContentAlertsViewModel` | O8 Alertas de contenido | Sergio | ✓ | ✓ | |
+| `ActivityLogViewModel` | O9 Registro de actividad | Marian | ✓ | ✓ | |
+| `BookSearchSortViewModel` | O10 Búsqueda y orden | Sergio | | ✓ | ✓ |
+
+O5 (Persistencia JSON XOR SwiftData) no es un plugin: es el `StorageProvider` del núcleo. Todos los datos se guardan en `Application Support/ReadIt/` (`AppDataDirectory`).
