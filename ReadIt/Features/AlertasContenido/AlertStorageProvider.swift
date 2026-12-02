@@ -19,6 +19,8 @@ final class JSONAlertStorageProvider: AlertStorageProvider {
     }
 
     func loadAlerts() async throws -> [BookContentAlert] {
+        // Primera vez: aún no hay fichero, así que no hay datos (sin error).
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return [] }
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([BookContentAlert].self, from: data)
     }
