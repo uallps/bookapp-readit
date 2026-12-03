@@ -22,9 +22,6 @@ struct SettingsView: View {
 #if Valoraciones
                 Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)
 #endif
-#if RetoAnual
-                Toggle("Activar reto anual", isOn: $config.enableAnnualChallenge)
-#endif
 #if RegistroActividad
                 Toggle("Activar registro de actividad", isOn: $config.enableActivityLog)
 #endif

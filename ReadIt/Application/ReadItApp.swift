@@ -105,7 +105,7 @@ struct ReadItApp: App {
         _statsVM = State(wrappedValue: stats)
 #endif
 #if RetoAnual
-        let challenge = AnnualChallengeViewModel()
+        let challenge = AnnualChallengeViewModel(config: config)
         PluginRegistry.shared.register(challenge)
         _challengeVM = State(wrappedValue: challenge)
 #endif
