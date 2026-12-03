@@ -122,6 +122,10 @@ struct StatsView: View {
                 }
             }
         }
+#if os(macOS)
+        // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho, como en iPhone y Linux.
+        .formStyle(.grouped)
+#endif
         .navigationTitle("Estadísticas")
         .onAppear {
             vm.refresh(using: provider)
