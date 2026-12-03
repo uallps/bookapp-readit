@@ -75,17 +75,17 @@ struct ReadItApp: App {
         _timerVM = State(wrappedValue: timer)
 #endif
 #if Notas
-        let notes = NotesViewModel()
+        let notes = NotesViewModel(config: config)
         PluginRegistry.shared.register(notes)
         _notesVM = State(wrappedValue: notes)
 #endif
 #if Prioridades
-        let priorities = PriorityViewModel()
+        let priorities = PriorityViewModel(config: config)
         PluginRegistry.shared.register(priorities)
         _priorityVM = State(wrappedValue: priorities)
 #endif
 #if ListaDeseos
-        let wishlist = WishlistViewModel()
+        let wishlist = WishlistViewModel(config: config)
         PluginRegistry.shared.register(wishlist)
         _wishlistVM = State(wrappedValue: wishlist)
 #endif
