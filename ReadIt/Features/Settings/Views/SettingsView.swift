@@ -19,9 +19,6 @@ struct SettingsView: View {
                 // Recordatorios (O3)
                 Toggle("Activar recordatorios", isOn: $config.enableReminders)
 #endif
-#if BusquedaOrden
-                Toggle("Activar búsqueda y ordenación", isOn: $config.enableSearchAndSort)
-#endif
 #if Valoraciones
                 Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)
 #endif

@@ -26,8 +26,13 @@ enum BookSortOrder: Hashable, CaseIterable, Identifiable {
 final class BookSearchSortViewModel: FeaturePlugin {
     let name = "Búsqueda y ordenación"
 
+    @ObservationIgnored let config: AppConfig
     var searchText = ""
     var sortOrder: BookSortOrder = .original
+
+    init(config: AppConfig) {
+        self.config = config
+    }
 
     func filteredAndSortedBooks(_ books: [Book]) -> [Book] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)

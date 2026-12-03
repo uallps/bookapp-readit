@@ -95,7 +95,7 @@ struct ReadItApp: App {
         _contentAlertsVM = State(wrappedValue: contentAlerts)
 #endif
 #if BusquedaOrden
-        let searchSort = BookSearchSortViewModel()
+        let searchSort = BookSearchSortViewModel(config: config)
         PluginRegistry.shared.register(searchSort)
         _searchSortVM = State(wrappedValue: searchSort)
 #endif

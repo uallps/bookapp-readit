@@ -3,9 +3,6 @@ import SwiftUI
 struct BookListView: View {
     @State private var viewModel: BookListViewModel
     @State private var selectedBookID: UUID?
-#if BusquedaOrden
-    @Environment(BookSearchSortViewModel.self) private var searchSortViewModel
-#endif
     /// La configuración la crea la app y llega por el entorno: es la misma que edita Ajustes.
     @Environment(AppConfig.self) private var config
 
@@ -58,13 +55,6 @@ struct BookListView: View {
 
     private var bookListContent: some View {
         List {
-#if BusquedaOrden
-                    if config.enableSearchAndSort {
-                        Section {
-                            BookSearchSortControls(viewModel: searchSortViewModel)
-                        }
-                    }
-#endif
 #if Recordatorios && FechaObjetivo
                     // Panel de recordatorios y avisos de vencimiento (O3)
                     if config.enableReminders {
@@ -95,13 +85,7 @@ struct BookListView: View {
 
     private var filteredBooks: [Book] {
         // Punto de extensión: los plugins de lista activos filtran/ordenan en cadena.
-        var books = PluginRegistry.shared.filterBooks(viewModel.books)
-#if BusquedaOrden
-        if config.enableSearchAndSort {
-            books = searchSortViewModel.filteredAndSortedBooks(books)
-        }
-#endif
-        return books
+        PluginRegistry.shared.filterBooks(viewModel.books)
     }
 
     /// Fila con control de estado, acceso al detalle y menú contextual.
