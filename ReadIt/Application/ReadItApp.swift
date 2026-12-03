@@ -65,7 +65,7 @@ struct ReadItApp: App {
         _progressVM = State(wrappedValue: progress)
 #endif
 #if Categorias
-        let categories = CategoriesViewModel()
+        let categories = CategoriesViewModel(config: config)
         PluginRegistry.shared.register(categories)
         _categoriesVM = State(wrappedValue: categories)
 #endif
@@ -90,12 +90,12 @@ struct ReadItApp: App {
         _wishlistVM = State(wrappedValue: wishlist)
 #endif
 #if AlertasContenido
-        let contentAlerts = ContentAlertsViewModel()
+        let contentAlerts = ContentAlertsViewModel(config: config)
         PluginRegistry.shared.register(contentAlerts)
         _contentAlertsVM = State(wrappedValue: contentAlerts)
 #endif
 #if BusquedaOrden
-        let searchSort = BookSearchSortViewModel()
+        let searchSort = BookSearchSortViewModel(config: config)
         PluginRegistry.shared.register(searchSort)
         _searchSortVM = State(wrappedValue: searchSort)
 #endif

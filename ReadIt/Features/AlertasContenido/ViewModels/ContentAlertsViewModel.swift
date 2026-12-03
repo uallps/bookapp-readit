@@ -7,6 +7,8 @@ import Observation
 final class ContentAlertsViewModel: DataPlugin {
     let name = "Alertas de contenido"
 
+    @ObservationIgnored let config: AppConfig
+
     /// Cada cambio en las alertas se guarda automáticamente en book-alerts.json.
     var alerts: [UUID: BookContentAlert] = [:] {
         didSet { save() }
@@ -15,7 +17,8 @@ final class ContentAlertsViewModel: DataPlugin {
     @ObservationIgnored private let storageProvider: AlertStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: AlertStorageProvider = JSONAlertStorageProvider()) {
+    init(config: AppConfig, storageProvider: AlertStorageProvider = JSONAlertStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadAlerts() }
     }

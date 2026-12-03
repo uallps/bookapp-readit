@@ -2,26 +2,21 @@
 import SwiftUI
 
 struct CategoryFilterView: View {
-    @Environment(AppConfig.self) private var config
+    @Environment(CategoriesViewModel.self) private var categoriesVM
 
     let categories: [String]
-    @Binding var selectedCategory: String?
-    let isAllSelected: Bool
-    let onSelection: () -> Void
 
     var body: some View {
-        if config.enableCategories {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    categoryButton("Todas", category: nil, isSelected: isAllSelected)
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                categoryButton("Todas", category: nil, isSelected: categoriesVM.selectedCategory == nil)
 
-                    ForEach(categories, id: \.self) { category in
-                        categoryButton(
-                            category,
-                            category: category,
-                            isSelected: selectedCategory == category
-                        )
-                    }
+                ForEach(categories, id: \.self) { category in
+                    categoryButton(
+                        category,
+                        category: category,
+                        isSelected: categoriesVM.selectedCategory == category
+                    )
                 }
             }
         }
@@ -29,8 +24,7 @@ struct CategoryFilterView: View {
 
     private func categoryButton(_ title: String, category: String?, isSelected: Bool) -> some View {
         Button {
-            selectedCategory = category
-            onSelection()
+            categoriesVM.selectedCategory = category
         } label: {
             Text(title)
                 .font(.subheadline)
