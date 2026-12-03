@@ -10,10 +10,13 @@ final class PriorityViewModel: DataPlugin {
         didSet { save() }
     }
 
+    /// La configuración: dice si el plugin está activo y la edita su toggle de Ajustes.
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: PriorityStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: PriorityStorageProvider = JSONPriorityStorageProvider()) {
+    init(config: AppConfig, storageProvider: PriorityStorageProvider = JSONPriorityStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await load() }
     }

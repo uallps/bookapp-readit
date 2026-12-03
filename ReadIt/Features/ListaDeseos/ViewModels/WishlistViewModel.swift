@@ -10,10 +10,17 @@ final class WishlistViewModel: DataPlugin {
         didSet { save() }
     }
 
+    /// Filtro de la lista de libros: si está activo, solo se ven los de la lista de deseos.
+    /// Es estado de la pantalla, no se guarda en el JSON.
+    var showOnlyWishlist = false
+
+    /// La configuración: dice si el plugin está activo y la edita su toggle de Ajustes.
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: WishlistStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: WishlistStorageProvider = JSONWishlistStorageProvider()) {
+    init(config: AppConfig, storageProvider: WishlistStorageProvider = JSONWishlistStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await load() }
     }

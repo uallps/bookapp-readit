@@ -7,17 +7,11 @@ struct BookListView: View {
     @Environment(CategoriesViewModel.self) private var categoriesViewModel
     @State private var selectedCategory: String?
 #endif
-#if ListaDeseos
-    @State private var showingWishlist = false
-#endif
 #if BusquedaOrden
     @Environment(BookSearchSortViewModel.self) private var searchSortViewModel
 #endif
     /// La configuración la crea la app y llega por el entorno: es la misma que edita Ajustes.
     @Environment(AppConfig.self) private var config
-#if ListaDeseos
-    @Environment(WishlistViewModel.self) private var wishlistVM
-#endif
 
     init(storageProvider: StorageProvider = StorageFactory.makeDefault()) {
         _viewModel = State(wrappedValue: BookListViewModel(storageProvider: storageProvider))
@@ -68,10 +62,6 @@ struct BookListView: View {
 
     private var bookListContent: some View {
         List {
-                    // Punto de extensión: lo que cada plugin de lista activo pone encima.
-                    ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
-                        pluginView.view
-                    }
 #if BusquedaOrden
                     if config.enableSearchAndSort {
                         Section {
@@ -94,23 +84,15 @@ struct BookListView: View {
                                 categories: categories,
                                 selectedCategory: $selectedCategory,
                                 isAllSelected: isAllCategorySelected
-                            ) {
-#if ListaDeseos
-                                showingWishlist = false
-#endif
-                            }
-#endif
-#if ListaDeseos
-                            if config.enableWishlist {
-                                filterButton("Wishlist", isSelected: showingWishlist) {
-                                    showingWishlist = true
-#if Categorias
-                                    selectedCategory = nil
-#endif
-                                }
-                            }
+                            ) { }
 #endif
                         }
+                    }
+
+                    // Punto de extensión: lo que cada plugin de lista activo pone encima de los libros
+                    // (en orden de registro), justo debajo de los filtros que aún no son plugins.
+                    ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
+                        pluginView.view
                     }
 
                     ForEach(filteredBooks) { book in
@@ -138,22 +120,13 @@ struct BookListView: View {
     }
 
     private var isAllCategorySelected: Bool {
-#if ListaDeseos
-        selectedCategory == nil && !showingWishlist
-#else
         selectedCategory == nil
-#endif
     }
 #endif
 
     private var filteredBooks: [Book] {
         // Punto de extensión: los plugins de lista activos filtran/ordenan en cadena.
         var books = PluginRegistry.shared.filterBooks(viewModel.books)
-#if ListaDeseos
-        if showingWishlist {
-            books = books.filter { wishlistVM.isInWishlist(bookId: $0.id) }
-        }
-#endif
 #if Categorias
         if config.enableCategories, selectedCategory != nil {
             books = categoriesViewModel.filteredBooks(books, by: selectedCategory)
@@ -167,27 +140,9 @@ struct BookListView: View {
         return books
     }
 
-#if ListaDeseos
-    private func filterButton(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 5)
-                .background(isSelected ? Color.bookAccent : Color.secondary.opacity(0.15))
-                .foregroundColor(isSelected ? .white : .primary)
-                .clipShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-#endif
-
     private var shouldShowFilterSection: Bool {
 #if Categorias
         if config.enableCategories { return true }
-#endif
-#if ListaDeseos
-        if config.enableWishlist { return true }
 #endif
         return false
     }
@@ -208,8 +163,7 @@ struct BookListView: View {
             Button(action: { selectedBookID = book.id }) {
                 BookRowView(
                     book: book,
-                    showDueDates: config.showDueDates,
-                    showPriorities: config.showPriorities
+                    showDueDates: config.showDueDates
                 )
                 .contextMenu {
                     Button("Eliminar libro") {

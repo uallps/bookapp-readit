@@ -8,14 +8,6 @@ struct BookDetailView: View {
 #endif
     @Environment(AppConfig.self) private var config
 
-#if Prioridades
-    @Environment(PriorityViewModel.self) private var priorityVM
-#endif
-
-#if ListaDeseos
-    @Environment(WishlistViewModel.self) private var wishlistVM
-#endif
-
 #if Valoraciones
     @Environment(RatingsViewModel.self) private var ratingsVM
 #endif
@@ -55,38 +47,6 @@ struct BookDetailView: View {
                 }
                 .pickerStyle(.segmented)
             }
-
-#if Prioridades
-            if config.showPriorities {
-                let vm = priorityVM
-                let bookId = book.id
-                Section(header: Text("Prioridad de lectura")) {
-                    Picker("Prioridad", selection: Binding(
-                        get: { vm.getPriority(bookId: bookId) },
-                        set: { vm.setPriority($0, for: bookId) }
-                    )) {
-                        Text("Sin prioridad").tag(Priority?.none)
-                        ForEach(Priority.allCases, id: \.self) { priority in
-                            Text(priority.rawValue).tag(Priority?.some(priority))
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-            }
-#endif
-
-#if ListaDeseos
-            if config.enableWishlist {
-                let vm = wishlistVM
-                let bookId = book.id
-                Section(header: Text("Lista de Deseos")) {
-                    Toggle("En lista de deseos / Por comprar", isOn: Binding(
-                        get: { vm.isInWishlist(bookId: bookId) },
-                        set: { vm.setWishlist($0, for: bookId) }
-                    ))
-                }
-            }
-#endif
 
 #if AlertasContenido
             ContentAlertDetailsView(bookId: book.id)

@@ -7,7 +7,7 @@ extension NotesViewModel: ViewPlugin {
     func bookDetailView(for book: Book) -> some View {
         let vm = self
         let bookId = book.id
-        return Section(header: Text("Notas y citas")) {
+        return Section {
             NotesListView(notes: Binding(
                 get: { vm.getNotes(bookId: bookId) },
                 set: { vm.setNotes($0, for: bookId) }
