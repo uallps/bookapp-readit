@@ -24,6 +24,39 @@
 | F5: Estadísticas | Número total de libros y recuento por estado de lectura. |
 | Originales | Diez originales y dos características diferentes por cada integrante del equipo. |
 
+## Productos de la línea (Sesión 9)
+
+Un producto es una **selección de plugins**: cada uno registra solo los de sus características. El producto Base compila sin ninguno.
+
+| Característica | Base | Común | Premium |
+| --- | :-: | :-: | :-: |
+| Core (libros, detalle, Ajustes) | ✓ | ✓ | ✓ |
+| O5 Persistencia: JSON (todos los sistemas) XOR SwiftData (solo Apple) | ✓ | ✓ | ✓ |
+| F1 Progreso | | ✓ | ✓ |
+| F2 Notas y citas | | ✓ | ✓ |
+| F3 Categorías | | ✓ | ✓ |
+| F4 Valoraciones y reseñas | | ✓ | ✓ |
+| F5 Estadísticas | | ✓ | ✓ |
+| O1 Prioridades | | | ✓ |
+| O2 Fecha objetivo | | | ✓ |
+| O3 Recordatorios | | | ✓ |
+| O4 Temporizador | | | ✓ |
+| O6 Reto anual | | | ✓ |
+| O7 Lista de deseos | | | ✓ |
+| O8 Alertas de contenido | | | ✓ |
+| O9 Registro de actividad | | | ✓ |
+| O10 Búsqueda y orden | | | ✓ |
+
+Cómo se elige cada producto:
+
+| Producto | Xcode (macOS / iOS) | Swift Package (Linux / Windows) | Matriz del workflow |
+| --- | --- | --- | --- |
+| Base | esquema `ReadIt` | `swift run ReadIt` | `Base` |
+| Común | esquema `ReadIt Comun` | `swift run --traits Comun ReadIt` | `Comun` |
+| Premium | esquema `ReadIt Premium` | `swift run --traits Premium ReadIt` | `Premium` |
+
+El workflow [`productos.yml`](.github/workflows/productos.yml) compila los tres productos en macOS, Linux y Windows (9 jobs), guarda un paquete y una captura de cada uno, publica una release al etiquetar `v*` y avisa en Discord. (`ReadIt Prioridades` es el producto de la sesión 4; se mantiene para el workflow `ci.yml`.)
+
 ## Diagrama de caracterisiticas
 
 ![Diagrama](docs/diagrama_caracteristicas.png)

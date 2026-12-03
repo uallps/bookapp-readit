@@ -32,6 +32,14 @@ let package = Package(
         .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (requiere Progreso)", enabledTraits: ["Progreso"]),
         .trait(name: "RetoAnual", description: "Característica opcional O6: Reto anual de lectura"),
         .trait(name: "RegistroActividad", description: "Característica opcional O9: Registro de actividad de lectura"),
+        // Un producto es una selección de características (tabla de productos en el README).
+        // Base: ningún trait. En Xcode, cada producto es un target con las mismas condiciones.
+        .trait(name: "Comun", description: "Producto Común: las cinco características comunes (F1-F5)",
+               enabledTraits: ["Progreso", "Notas", "Categorias", "Valoraciones", "Estadisticas"]),
+        .trait(name: "Premium", description: "Producto Premium: todas las características (las cinco comunes y las nueve originales opcionales)",
+               enabledTraits: ["Progreso", "Notas", "Categorias", "Valoraciones", "Estadisticas",
+                               "Prioridades", "FechaObjetivo", "Recordatorios", "Temporizador", "RetoAnual",
+                               "ListaDeseos", "AlertasContenido", "RegistroActividad", "BusquedaOrden"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
