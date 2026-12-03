@@ -100,7 +100,7 @@ struct ReadItApp: App {
         _searchSortVM = State(wrappedValue: searchSort)
 #endif
 #if Estadisticas
-        let stats = StatsViewModel()
+        let stats = StatsViewModel(config: config)
         PluginRegistry.shared.register(stats)
         _statsVM = State(wrappedValue: stats)
 #endif

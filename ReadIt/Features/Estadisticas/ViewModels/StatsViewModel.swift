@@ -44,6 +44,12 @@ final class StatsViewModel: DataPlugin {
     private(set) var books: [Book] = []
     private(set) var lastUpdated = Date()
 
+    @ObservationIgnored let config: AppConfig
+
+    init(config: AppConfig) {
+        self.config = config
+    }
+
     func refresh(using storageProvider: StorageProvider) {
         _Concurrency.Task {
             await loadBooks(using: storageProvider)
