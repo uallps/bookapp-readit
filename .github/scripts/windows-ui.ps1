@@ -34,17 +34,21 @@ function Click-Toggle([string]$title) {
     Click-At ($b.X + [int]($b.W / 2)) ($b.Y + [int]($b.H / 2))
 }
 
-# Volver del detalle a la lista. En ReadIt el botón «<- Back» es un ToolbarItem: SwiftOpenUI
-# lo dibuja él mismo (SwiftUICustomButton) y su texto no existe como control. Se busca primero
-# por texto (por si cambia la navegación) y, si no, se pulsa el botón dibujado de la cabecera:
-# el de más arriba que no sea el botón pequeño (24 px) de marcar un libro.
+# Volver del detalle a la lista. En ReadIt el botón «<- Back» es un ToolbarItem: SwiftOpenUI lo
+# dibuja (SwiftUID2DSurface) y su texto no existe como control. Se busca primero por texto (por si
+# cambia la navegación) y, si no, se pulsa lo dibujado en la cabecera de la zona de navegación
+# (SwiftUINavContainer): arriba a la izquierda, a la izquierda del título.
 function Click-Back {
     if (Click-Text $w "<- Back") { return $true }
     if (Click-Text $w "← Back") { return $true }
-    $botones = @(Get-Controls $w | Where-Object { $_.Class -eq "SwiftUICustomButton" -and $_.W -gt 32 })
-    $b = $botones | Where-Object { $_.Y -lt 80 } | Sort-Object X | Select-Object -First 1
-    if (-not $b) { $b = $botones | Sort-Object Y, X | Select-Object -First 1 }
-    if (-not $b) { return $false }
+    $nav = Get-Controls $w | Where-Object { $_.Class -eq "SwiftUINavContainer" } | Select-Object -First 1
+    if (-not $nav) { Write-Host "no hay zona de navegación"; return $false }
+    $b = Get-Controls $w | Where-Object {
+            ($_.Class -eq "SwiftUID2DSurface" -or $_.Class -eq "SwiftUICustomButton") -and
+            $_.X -ge $nav.X -and $_.X -lt ($nav.X + 150) -and
+            $_.Y -ge $nav.Y -and $_.Y -lt ($nav.Y + 40) } |
+        Sort-Object X | Select-Object -First 1
+    if (-not $b) { Write-Host "no hay botón dibujado en la cabecera"; return $false }
     Click-At ($b.X + [int]($b.W / 2)) ($b.Y + [int]($b.H / 2))
     return $true
 }
