@@ -2,9 +2,9 @@ name: CI
 
 # Compila ReadIt en los tres sistemas. En Linux y Windows también prueba la
 # interfaz y guarda capturas.
+# En los pull requests ya se ejecuta productos.yml (los tres productos): aquí, solo al subir.
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -12,9 +12,9 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar las variantes del proyecto de Xcode
+      - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "ReadIt" "ReadIt Prioridades"; do
+          for scheme in "ReadIt" "ReadIt Prioridades" "ReadIt Comun" "ReadIt Premium"; do
             xcodebuild -project ReadIt.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
