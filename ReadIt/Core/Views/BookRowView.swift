@@ -5,11 +5,6 @@ struct BookRowView: View {
     let book: Book
     let showDueDates: Bool
 
-    @Environment(AppConfig.self) private var config
-
-#if Categorias
-    @Environment(CategoriesViewModel.self) private var categoriesVM
-#endif
 #if AlertasContenido
     @Environment(ContentAlertsViewModel.self) private var alertsVM
 #endif
@@ -29,14 +24,6 @@ struct BookRowView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
-
-#if Categorias
-                let bookCategories = categoriesVM.categories(for: book.id)
-                if config.enableCategories, !bookCategories.isEmpty {
-                    Text("Categorías: \(bookCategories.joined(separator: ", "))")
-                        .bookCaption()
-                }
-#endif
 
 #if FechaObjetivo
                 // Fecha objetivo (O2)

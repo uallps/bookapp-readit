@@ -3,9 +3,6 @@ import SwiftUI
 /// Detalle de un libro.
 struct BookDetailView: View {
     @Binding var book: Book
-#if Categorias
-    let availableCategories: [String]
-#endif
     @Environment(AppConfig.self) private var config
 
 #if Valoraciones
@@ -50,10 +47,6 @@ struct BookDetailView: View {
 
 #if AlertasContenido
             ContentAlertDetailsView(bookId: book.id)
-#endif
-
-#if Categorias
-            CategoryManagementView(book: $book, availableCategories: availableCategories)
 #endif
 
             // Punto de extensión: las secciones que aporta cada plugin activo, en orden de registro.

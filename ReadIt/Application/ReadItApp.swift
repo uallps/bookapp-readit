@@ -65,7 +65,7 @@ struct ReadItApp: App {
         _progressVM = State(wrappedValue: progress)
 #endif
 #if Categorias
-        let categories = CategoriesViewModel()
+        let categories = CategoriesViewModel(config: config)
         PluginRegistry.shared.register(categories)
         _categoriesVM = State(wrappedValue: categories)
 #endif

@@ -11,6 +11,8 @@ struct BookCategories: Codable {
 final class CategoriesViewModel: DataPlugin {
     let name = "Categorías"
 
+    @ObservationIgnored let config: AppConfig
+    var selectedCategory: String?
     var bookCategories: [UUID: BookCategories] = [:] {
         didSet { save() }
     }
@@ -18,7 +20,8 @@ final class CategoriesViewModel: DataPlugin {
     @ObservationIgnored private let storageProvider: CategoryStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: CategoryStorageProvider = JSONCategoryStorageProvider()) {
+    init(config: AppConfig, storageProvider: CategoryStorageProvider = JSONCategoryStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadCategories() }
     }
@@ -65,6 +68,15 @@ final class CategoriesViewModel: DataPlugin {
         var result: [String] = []
         let allCategories = books.flatMap { categories(for: $0.id) }
         for category in Set(allCategories).sorted()
+        where !result.contains(where: { $0.caseInsensitiveCompare(category) == .orderedSame }) {
+            result.append(category)
+        }
+        return result
+    }
+
+    var allCategories: [String] {
+        var result: [String] = []
+        for category in Set(bookCategories.values.flatMap(\.categories)).sorted()
         where !result.contains(where: { $0.caseInsensitiveCompare(category) == .orderedSame }) {
             result.append(category)
         }
