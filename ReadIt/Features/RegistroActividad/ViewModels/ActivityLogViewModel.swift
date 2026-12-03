@@ -13,11 +13,13 @@ final class ActivityLogViewModel: DataPlugin {
         }
     }
 
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: ActivityLogStorageProvider
     @ObservationIgnored private var loaded = false
     @ObservationIgnored private var isRestoring = false
 
-    init(storageProvider: ActivityLogStorageProvider = JSONActivityLogStorageProvider()) {
+    init(config: AppConfig, storageProvider: ActivityLogStorageProvider = JSONActivityLogStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await load() }
     }

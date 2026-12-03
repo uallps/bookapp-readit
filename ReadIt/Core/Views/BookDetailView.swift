@@ -50,12 +50,6 @@ struct BookDetailView: View {
                 pluginView.view
             }
 
-#if RegistroActividad
-            if config.enableActivityLog {
-                BookActivitySectionView(bookId: book.id)
-            }
-#endif
-
 #if Valoraciones
             if config.enableRatings {
                 let vm = ratingsVM

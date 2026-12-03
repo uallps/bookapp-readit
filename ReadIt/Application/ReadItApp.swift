@@ -110,7 +110,7 @@ struct ReadItApp: App {
         _challengeVM = State(wrappedValue: challenge)
 #endif
 #if RegistroActividad
-        let activity = ActivityLogViewModel()
+        let activity = ActivityLogViewModel(config: config)
         PluginRegistry.shared.register(activity)
         _activityVM = State(wrappedValue: activity)
 #endif
