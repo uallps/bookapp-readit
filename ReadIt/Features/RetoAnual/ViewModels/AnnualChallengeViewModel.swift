@@ -15,11 +15,13 @@ final class AnnualChallengeViewModel: DataPlugin {
 
     private(set) var books: [Book] = []
 
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: AnnualChallengeStorageProvider
     @ObservationIgnored private var loaded = false
     @ObservationIgnored private var isRestoring = false
 
-    init(storageProvider: AnnualChallengeStorageProvider = JSONAnnualChallengeStorageProvider()) {
+    init(config: AppConfig, storageProvider: AnnualChallengeStorageProvider = JSONAnnualChallengeStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await load() }
     }

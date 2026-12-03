@@ -100,17 +100,17 @@ struct ReadItApp: App {
         _searchSortVM = State(wrappedValue: searchSort)
 #endif
 #if Estadisticas
-        let stats = StatsViewModel()
+        let stats = StatsViewModel(config: config)
         PluginRegistry.shared.register(stats)
         _statsVM = State(wrappedValue: stats)
 #endif
 #if RetoAnual
-        let challenge = AnnualChallengeViewModel()
+        let challenge = AnnualChallengeViewModel(config: config)
         PluginRegistry.shared.register(challenge)
         _challengeVM = State(wrappedValue: challenge)
 #endif
 #if RegistroActividad
-        let activity = ActivityLogViewModel()
+        let activity = ActivityLogViewModel(config: config)
         PluginRegistry.shared.register(activity)
         _activityVM = State(wrappedValue: activity)
 #endif
