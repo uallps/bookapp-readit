@@ -45,10 +45,6 @@ struct BookDetailView: View {
                 .pickerStyle(.segmented)
             }
 
-#if AlertasContenido
-            ContentAlertDetailsView(bookId: book.id)
-#endif
-
             // Punto de extensión: las secciones que aporta cada plugin activo, en orden de registro.
             ForEach(PluginRegistry.shared.bookDetailViews(for: book)) { pluginView in
                 pluginView.view

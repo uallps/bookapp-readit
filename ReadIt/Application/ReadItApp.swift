@@ -90,7 +90,7 @@ struct ReadItApp: App {
         _wishlistVM = State(wrappedValue: wishlist)
 #endif
 #if AlertasContenido
-        let contentAlerts = ContentAlertsViewModel()
+        let contentAlerts = ContentAlertsViewModel(config: config)
         PluginRegistry.shared.register(contentAlerts)
         _contentAlertsVM = State(wrappedValue: contentAlerts)
 #endif

@@ -2,12 +2,10 @@
 import SwiftUI
 
 struct ContentAlertBadge: View {
-    @Environment(AppConfig.self) private var config
-
     let isSensitive: Bool
 
     var body: some View {
-        if config.enableContentAlerts, isSensitive {
+        if isSensitive {
             Text("+18")
                 .font(.caption2)
                 .bold()

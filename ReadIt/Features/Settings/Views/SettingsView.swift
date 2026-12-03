@@ -22,9 +22,6 @@ struct SettingsView: View {
 #if BusquedaOrden
                 Toggle("Activar búsqueda y ordenación", isOn: $config.enableSearchAndSort)
 #endif
-#if AlertasContenido
-                Toggle("Mostrar alertas de contenido sensible", isOn: $config.enableContentAlerts)
-#endif
 #if Valoraciones
                 Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)
 #endif
