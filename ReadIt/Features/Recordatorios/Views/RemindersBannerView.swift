@@ -5,26 +5,29 @@
 #if Recordatorios && FechaObjetivo
 import SwiftUI
 
-struct RemindersBannerView: View {
-    let books: [Book]
-    @Environment(DueDateViewModel.self) private var dueDateVM
-    @Environment(RemindersViewModel.self) private var remindersVM
-
-    var body: some View {
-        let urgentBooks = remindersVM.urgentBooks(from: books, dueDates: dueDateVM.dueDates)
+/// Aviso de hábito diario y libros que vencen pronto, encima de la lista.
+// Función del ViewModel y no un `struct View` aparte: una vista con @Environment o con un
+// ViewModel guardado va en su propio contenedor, y en Windows ese contenedor salía vacío dentro
+// de la tarjeta de la cabecera (no se veía nada). Es la misma regla que en el detalle.
+extension RemindersViewModel {
+    @ViewBuilder
+    func remindersBanner(books: [Book]) -> some View {
+        let vm = self
+        let dueDateVM = self.dueDateVM
+        let urgentBooks = vm.urgentBooks(from: books, dueDates: dueDateVM.dueDates)
 
         VStack(alignment: .leading, spacing: 8) {
             // Aviso de hábito diario
             HStack {
-                Text(remindersVM.readToday ? "Hábito diario completado" : "Recuerda leer un rato hoy")
+                Text(vm.readToday ? "Hábito diario completado" : "Recuerda leer un rato hoy")
                     .font(.subheadline)
                     .bold()
-                    .foregroundColor(remindersVM.readToday ? .green : .primary)
+                    .foregroundColor(vm.readToday ? .green : .primary)
 
                 Spacer()
 
-                Button(remindersVM.readToday ? "Hecho" : "Marcar") {
-                    remindersVM.readToday.toggle()
+                Button(vm.readToday ? "Hecho" : "Marcar") {
+                    vm.readToday.toggle()
                 }
             }
 
@@ -41,9 +44,9 @@ struct RemindersBannerView: View {
                                 .font(.caption)
                                 .bold()
                             Spacer()
-                            Text(remindersVM.alertText(for: dueDate))
+                            Text(vm.alertText(for: dueDate))
                                 .font(.caption)
-                                .foregroundColor(remindersVM.daysUntil(dueDate) < 0 ? .red : .orange)
+                                .foregroundColor(vm.daysUntil(dueDate) < 0 ? .red : .orange)
                         }
                     }
                 }

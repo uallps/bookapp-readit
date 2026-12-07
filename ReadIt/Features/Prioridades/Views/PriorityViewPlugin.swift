@@ -17,7 +17,7 @@ extension PriorityViewModel: ViewPlugin {
         // GTK4: capturar en variables locales antes de los Binding.
         let vm = self
         let bookId = book.id
-        Section(header: Text("Prioridad de lectura")) {
+        DetailSection("Prioridad de lectura") {
             Picker("Prioridad", selection: Binding(
                 get: { vm.getPriority(bookId: bookId) },
                 set: { vm.setPriority($0, for: bookId) }

@@ -64,6 +64,13 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(progress)
         _progressVM = State(wrappedValue: progress)
 #endif
+        // Búsqueda y orden va justo después de Progreso: su buscador sale el primero en la cabecera
+        // de la lista. (Ordenar antes o después de filtrar da lo mismo: los filtros no cambian el orden.)
+#if BusquedaOrden
+        let searchSort = BookSearchSortViewModel(config: config)
+        PluginRegistry.shared.register(searchSort)
+        _searchSortVM = State(wrappedValue: searchSort)
+#endif
 #if Categorias
         let categories = CategoriesViewModel(config: config)
         PluginRegistry.shared.register(categories)
@@ -94,11 +101,6 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(contentAlerts)
         _contentAlertsVM = State(wrappedValue: contentAlerts)
 #endif
-#if BusquedaOrden
-        let searchSort = BookSearchSortViewModel(config: config)
-        PluginRegistry.shared.register(searchSort)
-        _searchSortVM = State(wrappedValue: searchSort)
-#endif
 #if Estadisticas
         let stats = StatsViewModel(config: config)
         PluginRegistry.shared.register(stats)
@@ -125,7 +127,7 @@ struct ReadItApp: App {
         _dueDateVM = State(wrappedValue: dueDates)
 #endif
 #if Recordatorios && FechaObjetivo
-        let reminders = RemindersViewModel(config: config)
+        let reminders = RemindersViewModel(config: config, dueDateVM: dueDates)
         PluginRegistry.shared.register(reminders)
         _remindersVM = State(wrappedValue: reminders)
 #endif
@@ -141,7 +143,7 @@ struct ReadItApp: App {
 #if Temporizador
                 if config.enableTimer {
                     ReadingTimerView()
-                        .tabItem { Label("Temporizador", systemImage: "timer") }
+                        .tabItem { Label("Temporizador", systemImage: "clock") }
                 }
 #endif
 #if Estadisticas
@@ -159,7 +161,7 @@ struct ReadItApp: App {
 #if RegistroActividad
                 if config.enableActivityLog {
                     ActivityLogView()
-                        .tabItem { Label("Actividad", systemImage: "clock") }
+                        .tabItem { Label("Actividad", systemImage: "calendar") }
                 }
 #endif
                 SettingsView()
@@ -213,40 +215,43 @@ struct ReadItApp: App {
             NavigationSplitView {
                 List(selection: $selection) {
                     NavigationLink(value: "libros") {
-                        Label("Libros", systemImage: "books.vertical")
+                        sidebarLabel("Libros", systemImage: "books.vertical", value: "libros")
                     }
 #if Temporizador
                     if config.enableTimer {
                         NavigationLink(value: "temporizador") {
-                            Label("Temporizador", systemImage: "timer")
+                            sidebarLabel("Temporizador", systemImage: "clock", value: "temporizador")
                         }
                     }
 #endif
 #if Estadisticas
                     if config.enableStats {
                         NavigationLink(value: "estadisticas") {
-                            Label("Estadísticas", systemImage: "checklist")
+                            sidebarLabel("Estadísticas", systemImage: "checklist", value: "estadisticas")
                         }
                     }
 #endif
 #if RetoAnual
                     if config.enableAnnualChallenge {
                         NavigationLink(value: "retoAnual") {
-                            Label("Reto Anual", systemImage: "star.fill")
+                            sidebarLabel("Reto Anual", systemImage: "star.fill", value: "retoAnual")
                         }
                     }
 #endif
 #if RegistroActividad
                     if config.enableActivityLog {
                         NavigationLink(value: "actividad") {
-                            Label("Actividad", systemImage: "clock")
+                            sidebarLabel("Actividad", systemImage: "calendar", value: "actividad")
                         }
                     }
 #endif
                     NavigationLink(value: "ajustes") {
-                        Label("Ajustes", systemImage: "gearshape")
+                        sidebarLabel("Ajustes", systemImage: "gearshape", value: "ajustes")
                     }
                 }
+                // Ancho de la barra lateral: empieza en 220, nunca baja de 170 (para que se lean
+                // «Estadísticas» o «Temporizador») y se puede arrastrar hasta 320.
+                .navigationSplitViewColumnWidth(min: 170, ideal: 220, max: 320)
             } detail: {
                 switch selection {
                 case "libros":
@@ -335,5 +340,25 @@ struct ReadItApp: App {
 
 #endif
         }
+    }
+
+    /// Opción de la barra lateral. En Mac la List ya resalta la opción elegida; en Linux y Windows
+    /// no, así que se marca a mano con fondo y color de acento para saber en qué pantalla estás.
+    @ViewBuilder
+    private func sidebarLabel(_ title: String, systemImage: String, value: String) -> some View {
+#if os(macOS)
+        Label(title, systemImage: systemImage)
+#else
+        let isSelected = selection == value
+        Label(title, systemImage: systemImage)
+            .foregroundColor(isSelected ? .bookAccent : .primary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(isSelected ? Color.bookAccent.opacity(0.15) : Color.clear)
+            )
+#endif
     }
 }

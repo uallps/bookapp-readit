@@ -13,6 +13,10 @@ final class CategoriesViewModel: DataPlugin {
 
     @ObservationIgnored let config: AppConfig
     var selectedCategory: String?
+    /// Lo que se está escribiendo en «Nueva categoría» del detalle (no se guarda en disco).
+    // @ObservationIgnored: escribir no redibuja el detalle. Si lo redibujara, en GTK el scroll
+    // volvería arriba del todo con cada letra. Se redibuja al pulsar el botón (cambian los datos).
+    @ObservationIgnored var newCategoryDraft = ""
     var bookCategories: [UUID: BookCategories] = [:] {
         didSet { save() }
     }

@@ -1,30 +1,31 @@
 #if Categorias
 import SwiftUI
 
-struct CategoryFilterView: View {
-    @Environment(CategoriesViewModel.self) private var categoriesVM
+/// Filtro por categoría encima de la lista: «Todas» y un botón por categoría.
+// Función del ViewModel y no un `struct View` aparte: una vista con @Environment o con un
+// ViewModel guardado va en su propio contenedor, y en Windows ese contenedor salía vacío dentro
+// de la tarjeta de la cabecera (no se veía nada). Es la misma regla que en el detalle.
+extension CategoriesViewModel {
+    @ViewBuilder
+    func categoryFilterBar(categories: [String]) -> some View {
+        let vm = self
+        // Sin ScrollView(.horizontal): en GTK recortaba «Todas» y dejaba una barra de scroll.
+        // Con pocas categorías cabe de sobra en una fila.
+        HStack(spacing: 8) {
+            vm.categoryFilterButton("Todas", category: nil)
 
-    let categories: [String]
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                categoryButton("Todas", category: nil, isSelected: categoriesVM.selectedCategory == nil)
-
-                ForEach(categories, id: \.self) { category in
-                    categoryButton(
-                        category,
-                        category: category,
-                        isSelected: categoriesVM.selectedCategory == category
-                    )
-                }
+            ForEach(categories, id: \.self) { category in
+                vm.categoryFilterButton(category, category: category)
             }
         }
     }
 
-    private func categoryButton(_ title: String, category: String?, isSelected: Bool) -> some View {
+    @ViewBuilder
+    private func categoryFilterButton(_ title: String, category: String?) -> some View {
+        let vm = self
+        let isSelected = vm.selectedCategory == category
         Button {
-            categoriesVM.selectedCategory = category
+            vm.selectedCategory = category
         } label: {
             Text(title)
                 .font(.subheadline)

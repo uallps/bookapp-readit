@@ -10,7 +10,7 @@ extension ActivityLogViewModel: ViewPlugin {
     var isEnabled: Bool { config.enableActivityLog }
 
     func bookDetailView(for book: Book) -> some View {
-        BookActivitySectionView(bookId: book.id)
+        activityDetailSection(bookId: book.id)
     }
 
     func settingsView() -> some View {

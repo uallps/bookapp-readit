@@ -13,6 +13,11 @@ final class ActivityLogViewModel: DataPlugin {
         }
     }
 
+    /// Lo que se está escribiendo en «Registro de actividad» del detalle (no se guarda en disco).
+    // @ObservationIgnored: escribir no redibuja el detalle. Si lo redibujara, en GTK el scroll
+    // volvería arriba del todo con cada letra. Se redibuja al pulsar el botón (cambian los datos).
+    @ObservationIgnored var detailDraft = ""
+
     @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: ActivityLogStorageProvider
     @ObservationIgnored private var loaded = false

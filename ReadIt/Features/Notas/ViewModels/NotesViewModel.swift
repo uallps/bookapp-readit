@@ -10,6 +10,12 @@ final class NotesViewModel: DataPlugin {
         didSet { save() }
     }
 
+    /// Lo que se está escribiendo en el detalle antes de pulsar «Añadir» (no se guarda en disco).
+    // @ObservationIgnored: escribir no redibuja el detalle. Si lo redibujara, en GTK el scroll
+    // volvería arriba del todo con cada letra. Se redibuja al pulsar el botón (cambian los datos).
+    @ObservationIgnored var draftText = ""
+    @ObservationIgnored var draftPage = ""
+
     @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: NotesStorageProvider
     @ObservationIgnored private var loaded = false

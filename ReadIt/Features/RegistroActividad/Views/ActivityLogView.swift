@@ -2,38 +2,43 @@
 import SwiftUI
 
 /// Sección embebida dentro de BookDetailView para registrar y consultar la actividad de un libro (O9).
-struct BookActivitySectionView: View {
-    let bookId: UUID
-    @Environment(ActivityLogViewModel.self) private var activityVM
-    @State private var newNote: String = ""
-
-    var body: some View {
-        let vm = activityVM
+// Es una función del ViewModel y no un `struct View` aparte: en GTK, una vista con @State,
+// @Environment o un ViewModel guardado va en su propio contenedor, que no se estira a todo el
+// ancho y en el detalle no deja escribir en los campos. Así funciona como Valoración.
+extension ActivityLogViewModel {
+    @ViewBuilder
+    func activityDetailSection(bookId: UUID) -> some View {
+        // GTK4: capturar en variables locales antes de los Binding.
+        let vm = self
         let currentBookId = bookId
-        let entries = vm.entries(for: currentBookId)
+        let bookEntries = vm.entries(for: currentBookId)
 
-        Section(header: Text("Registro de actividad")) {
+        DetailSection("Registro de actividad") {
             HStack(spacing: 8) {
-                TextField("Ej. Leídos 2 capítulos hoy", text: $newNote)
+                TextField("Ej. Leídos 2 capítulos hoy", text: Binding(
+                    get: { vm.detailDraft },
+                    set: { vm.detailDraft = $0 }
+                ))
+                // Sin .disabled: el borrador no redibuja la vista; si está vacío, no hace nada.
                 Button("Añadir") {
-                    let noteToSave = newNote
-                    vm.addEntry(for: currentBookId, note: noteToSave)
-                    newNote = ""
+                    let note = vm.detailDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !note.isEmpty else { return }
+                    vm.detailDraft = ""
+                    vm.addEntry(for: currentBookId, note: note)
                 }
-                .disabled(newNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
 
-            if entries.isEmpty {
+            if bookEntries.isEmpty {
                 Text("Sin actividad registrada para este libro")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
-                ForEach(entries) { entry in
+                ForEach(bookEntries) { entry in
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.note)
                                 .font(.subheadline)
-                            Text(Self.formatDate(entry.date))
+                            Text(ActivityLogViewModel.formatDate(entry.date))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -70,28 +75,13 @@ struct ActivityLogView: View {
         let provider = config.storageType.makeProvider()
         let allEntries = vm.allEntries()
 
-        Form {
-            Section(header: Text("Resumen de actividad")) {
-                HStack {
-                    Text("Total de entradas")
-                        .font(.subheadline)
-                    Spacer()
-                    Text("\(allEntries.count)")
-                        .font(.subheadline)
-                        .bold()
-                }
-
-                HStack {
-                    Text("Días con actividad")
-                        .font(.subheadline)
-                    Spacer()
-                    Text("\(vm.activeDaysCount)")
-                        .font(.subheadline)
-                        .bold()
-                }
+        CardPage("Actividad", subtitle: "Lo que vas leyendo cada día") {
+            HStack(spacing: 12) {
+                StatTile(value: "\(allEntries.count)", label: "Entradas registradas")
+                StatTile(value: "\(vm.activeDaysCount)", label: "Días con actividad", color: .green)
             }
 
-            Section(header: Text("Registrar nueva actividad")) {
+            CardSection("Registrar nueva actividad") {
                 if books.isEmpty {
                     Text("Añade al menos un libro en la biblioteca para registrar actividad.")
                         .font(.caption)
@@ -116,7 +106,7 @@ struct ActivityLogView: View {
                 }
             }
 
-            Section(header: Text("Historial reciente")) {
+            CardSection("Historial reciente") {
                 if allEntries.isEmpty {
                     Text("Todavía no hay entradas de actividad.")
                         .font(.caption)
@@ -129,7 +119,7 @@ struct ActivityLogView: View {
                                     .font(.headline)
                                 Text(entry.note)
                                     .font(.subheadline)
-                                Text(BookActivitySectionView.formatDate(entry.date))
+                                Text(ActivityLogViewModel.formatDate(entry.date))
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -144,10 +134,6 @@ struct ActivityLogView: View {
                 }
             }
         }
-#if os(macOS)
-        // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho, como en iPhone y Linux.
-        .formStyle(.grouped)
-#endif
         .navigationTitle("Actividad")
         .onAppear {
             loadBooks(using: provider)
