@@ -7,21 +7,8 @@ struct SettingsView: View {
         @Bindable var config = config
         Form {
             Section(header: Text("Características")) {
-                // Punto de extensión: el ajuste de cada plugin (también de los apagados).
-                ForEach(PluginRegistry.shared.settingsViews()) { pluginView in
-                    pluginView.view
-                }
-#if FechaObjetivo
-                // Fecha objetivo (O2)
-                Toggle("Mostrar fecha objetivo", isOn: $config.showDueDates)
-#endif
-#if Recordatorios
-                // Recordatorios (O3)
-                Toggle("Activar recordatorios", isOn: $config.enableReminders)
-#endif
-#if Valoraciones
-                Toggle("Activar valoraciones y reseñas", isOn: $config.enableRatings)
-#endif
+        // Punto de extensión: el ajuste de cada plugin (también de los apagados).
+        ForEach(PluginRegistry.shared.settingsViews()) { pluginView in pluginView.view }
             }
 
 #if canImport(SwiftData)

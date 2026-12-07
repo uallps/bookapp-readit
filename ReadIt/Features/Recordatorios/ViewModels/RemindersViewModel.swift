@@ -8,6 +8,12 @@ final class RemindersViewModel: FeaturePlugin {
     let name = "Recordatorios"
     var readToday: Bool = false
 
+    @ObservationIgnored let config: AppConfig
+
+    init(config: AppConfig) {
+    self.config = config
+    }
+
     func urgentBooks(from books: [Book], dueDates: [UUID: Date]) -> [Book] {
         books.filter { book in
             guard book.state != .finished, let dueDate = dueDates[book.id] else { return false }

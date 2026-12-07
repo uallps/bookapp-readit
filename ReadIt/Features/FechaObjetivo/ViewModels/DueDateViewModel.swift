@@ -13,11 +13,13 @@ final class DueDateViewModel: DataPlugin {
 
     @ObservationIgnored private let storageProvider: DueDateStorageProvider
     @ObservationIgnored private var loaded = false
+    @ObservationIgnored let config: AppConfig
 
-    init(storageProvider: DueDateStorageProvider = JSONDueDateStorageProvider()) {
-        self.storageProvider = storageProvider
-        _Concurrency.Task { await loadDueDates() }
-    }
+    init(config: AppConfig, storageProvider: DueDateStorageProvider = JSONDueDateStorageProvider()) {
+    self.config = config
+    self.storageProvider = storageProvider
+    _Concurrency.Task { await loadDueDates() }
+}
 
     func loadDueDates() async {
         guard !loaded else { return }

@@ -3,15 +3,6 @@ import SwiftUI
 /// Detalle de un libro.
 struct BookDetailView: View {
     @Binding var book: Book
-    @Environment(AppConfig.self) private var config
-
-#if Valoraciones
-    @Environment(RatingsViewModel.self) private var ratingsVM
-#endif
-
-#if FechaObjetivo
-    @Environment(DueDateViewModel.self) private var dueDateVM
-#endif
 
     var body: some View {
 #if os(Linux)
@@ -49,33 +40,6 @@ struct BookDetailView: View {
             ForEach(PluginRegistry.shared.bookDetailViews(for: book)) { pluginView in
                 pluginView.view
             }
-
-#if Valoraciones
-            if config.enableRatings {
-                let vm = ratingsVM
-                let bookId = book.id
-                Section(header: Text("Valoración y reseña")) {
-                    RatingView(rating: Binding(
-                        get: { vm.rating(for: bookId) },
-                        set: { vm.setRating($0, for: bookId) }
-                    ))
-                }
-            }
-#endif
-
-#if FechaObjetivo
-            // Fecha objetivo (O2)
-            if config.showDueDates {
-                let vm = dueDateVM
-                let bookId = book.id
-                Section(header: Text("Fecha objetivo")) {
-                    DueDateView(dueDate: Binding(
-                        get: { vm.dueDate(for: bookId) },
-                        set: { vm.setDueDate($0, for: bookId) }
-                    ))
-                }
-            }
-#endif
         }
 #if os(macOS)
         // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho, como en iPhone y Linux.
