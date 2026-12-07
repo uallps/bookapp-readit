@@ -7,17 +7,17 @@ struct CategoryFilterView: View {
     let categories: [String]
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                categoryButton("Todas", category: nil, isSelected: categoriesVM.selectedCategory == nil)
+        // Sin ScrollView(.horizontal): en GTK recortaba «Todas» y dejaba una barra de scroll.
+        // Con pocas categorías cabe de sobra en una fila.
+        HStack(spacing: 8) {
+            categoryButton("Todas", category: nil, isSelected: categoriesVM.selectedCategory == nil)
 
-                ForEach(categories, id: \.self) { category in
-                    categoryButton(
-                        category,
-                        category: category,
-                        isSelected: categoriesVM.selectedCategory == category
-                    )
-                }
+            ForEach(categories, id: \.self) { category in
+                categoryButton(
+                    category,
+                    category: category,
+                    isSelected: categoriesVM.selectedCategory == category
+                )
             }
         }
     }

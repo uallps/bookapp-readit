@@ -25,17 +25,20 @@ extension ProgressViewModel: ViewPlugin {
     }
 }
 
-/// «Leído: 40% (120/300)» en la fila del libro.
+/// Barra de progreso y «40% · 120 de 300 págs» en la tarjeta del libro.
 struct ProgressRowView: View {
     let progress: BookProgress?
 
     var body: some View {
         if let progress, progress.totalPages > 0 {
             let percent = Int(progress.percentage * 100)
-            Text("Leído: \(percent)% (\(progress.currentPage)/\(progress.totalPages))")
-                .font(.caption)
-                .foregroundColor(.blue)
-                .bold()
+            HStack(spacing: 6) {
+                ProgressView(value: progress.percentage)
+                    .frame(width: 90)
+                Text("\(percent)% · \(progress.currentPage) de \(progress.totalPages) págs")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
         }
     }
 }

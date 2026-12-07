@@ -1,52 +1,39 @@
 import SwiftUI
 
-/// Fila de un libro con insignias en formato pastilla (pill).
+/// Fila de un libro: título y autor, debajo los chips que aporten los plugins,
+/// y a la derecha el estado de lectura.
 struct BookRowView: View {
     let book: Book
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            // Columna izquierda: título, autor y lo que aporten los plugins
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(book.title)
+                Text(book.title.isEmpty ? "Sin título" : book.title)
                     .font(.headline)
+                    .lineLimit(1)
 
-                if let author = book.author {
+                if let author = book.author, !author.isEmpty {
                     Text(author)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
 
-                // Punto de extensión: lo que aporta cada plugin activo, en orden de registro.
-                ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
-                    pluginView.view
+                // Punto de extensión: lo que aporta cada plugin activo (progreso, prioridad, fecha…),
+                // en una línea de chips y en orden de registro.
+                // Sin lineLimit: en GTK los chips se quedaban en «…» aunque hubiera sitio.
+                HStack(spacing: 6) {
+                    ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                        pluginView.view
+                    }
                 }
             }
 
             Spacer()
 
-            // Columna derecha: estado de lectura, centrado verticalmente.
-            HStack(spacing: 8) {
-                Text(book.state.rawValue)
-                    .font(.caption)
-                    .bold()
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule()
-                            .fill(colorForState(book.state))
-                    )
-                    .foregroundColor(.white)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func colorForState(_ state: ReadingState) -> Color {
-        switch state {
-        case .pending: return .gray
-        case .reading: return .blue
-        case .finished: return .green
+            // Estado de lectura, centrado verticalmente.
+            Text(book.state.label)
+                .bookBadge(book.state.color)
         }
     }
 }

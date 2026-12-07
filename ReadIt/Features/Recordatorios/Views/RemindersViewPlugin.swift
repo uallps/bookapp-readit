@@ -13,7 +13,10 @@ extension RemindersViewModel: ViewPlugin, BookListPlugin {
     }
 
     func bookListHeaderView(books: [Book]) -> some View {
-        Section(header: Text("Recordatorios")) {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Recordatorios")
+                .font(.subheadline)
+                .bold()
             RemindersBannerView(books: books)
         }
     }

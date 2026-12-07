@@ -19,7 +19,7 @@ struct DueDateView: View {
             ))
 
             if let date = dueDate {
-                Text("Fecha límite: \(date.formatted(date: .abbreviated, time: .omitted))")
+                Text("Fecha límite: \(BookDate.short(date))")
                     .font(.subheadline)
                     .bold()
 

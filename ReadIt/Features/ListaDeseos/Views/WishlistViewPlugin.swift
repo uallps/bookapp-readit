@@ -36,9 +36,7 @@ extension WishlistViewModel: BookListPlugin {
     // isEnabled ya está declarado arriba: vale para los dos protocolos.
 
     func bookListHeaderView(books: [Book]) -> some View {
-        Section {
-            WishlistFilterChip(viewModel: self)
-        }
+        WishlistFilterChip(viewModel: self)
     }
 
     /// Con el chip activo, solo pasan los libros que están en la lista de deseos.

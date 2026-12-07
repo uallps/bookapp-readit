@@ -28,17 +28,6 @@ struct BookListView: View {
 #endif
                     }
             } else {
-#if os(Linux)
-                ScrollView {
-                    bookListContent
-                }
-                .toolbar {
-                    Button("Añadir libro") {
-                        viewModel.addBook()
-                    }
-                }
-                .navigationTitle("Libros")
-#else
                 bookListContent
                     .toolbar {
                         Button("Añadir libro") {
@@ -46,21 +35,54 @@ struct BookListView: View {
                         }
                     }
                     .navigationTitle("Libros")
-#endif
             }
         }
     }
 
+    /// La lista es una columna de tarjetas con scroll (no una List): sin líneas entre filas,
+    /// con espacio entre tarjetas, como en el prototipo.
     private var bookListContent: some View {
-        List {
-            // Punto de extensión: lo que cada plugin de lista activo pone encima de los libros.
-            ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
-                pluginView.view
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                // Cabecera: «Mi biblioteca» y cuántos libros hay.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Mi biblioteca")
+                        .font(.title2)
+                        .bold()
+                    Text(viewModel.books.count == 1 ? "1 libro" : "\(viewModel.books.count) libros")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
 
-            ForEach(filteredBooks) { book in
-                bookRow(book: book)
+                // Punto de extensión: lo que cada plugin de lista activo pone encima de los libros
+                // (buscador, filtros, recordatorios), todo junto en una tarjeta.
+                let headers = PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)
+                if !headers.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(headers) { pluginView in
+                            // Todo el ancho de la tarjeta: si no, en GTK el filtro con scroll horizontal
+                            // se queda en su ancho mínimo y los Spacer no empujan a la derecha.
+                            pluginView.view
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .bookCard()
+                }
+
+                if filteredBooks.isEmpty {
+                    Text(viewModel.books.isEmpty
+                         ? "Todavía no hay libros. Pulsa «Añadir libro» para empezar."
+                         : "Ningún libro coincide con la búsqueda o los filtros.")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .padding(.vertical, 12)
+                }
+
+                ForEach(filteredBooks) { book in
+                    bookRow(book: book)
+                }
             }
+            .padding(16)
         }
     }
 
@@ -78,14 +100,15 @@ struct BookListView: View {
         PluginRegistry.shared.filterBooks(viewModel.books)
     }
 
-    /// Fila con control de estado, acceso al detalle y menú contextual.
+    /// Fila con control de estado, acceso al detalle y menú contextual, dentro de una tarjeta.
     private func bookRow(book: Book) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             Button {
                 let newState: ReadingState = book.state == .finished ? .pending : .finished
                 viewModel.updateState(id: book.id, to: newState)
             } label: {
                 Image(systemName: book.state == .finished ? "checkmark.circle.fill" : "circle")
+                    .foregroundColor(book.state.color)
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
@@ -101,6 +124,7 @@ struct BookListView: View {
             }
             .buttonStyle(.plain)
         }
+        .bookCard(accent: book.state.color)
     }
 
     private var backButton: some View {

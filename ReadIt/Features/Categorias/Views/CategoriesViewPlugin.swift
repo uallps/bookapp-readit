@@ -7,8 +7,8 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
     func bookRowView(for book: Book) -> some View {
         let bookCategories = categories(for: book.id)
         if !bookCategories.isEmpty {
-            Text("Categorías: \(bookCategories.joined(separator: ", "))")
-                .bookCaption()
+            Text(bookCategories.joined(separator: " · "))
+                .bookChip(.purple)
         }
     }
 
@@ -25,9 +25,7 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
     }
 
     func bookListHeaderView(books: [Book]) -> some View {
-        Section {
-            CategoryFilterView(categories: categories(in: books))
-        }
+        CategoryFilterView(categories: categories(in: books))
     }
 
     func filterBooks(_ books: [Book]) -> [Book] {

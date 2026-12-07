@@ -17,10 +17,123 @@ struct CaptionStyle: ViewModifier {
     }
 }
 
+/// Chip: texto pequeño sobre una cápsula suave del mismo color (estado, progreso, fecha…).
+struct ChipStyle: ViewModifier {
+    var color: Color
+
+    func body(content: Content) -> some View {
+        content
+            .font(.caption2)
+            .bold()
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(
+                Capsule()
+                    .fill(color.opacity(0.15))
+            )
+            .foregroundColor(color)
+    }
+}
+
+/// Insignia: texto blanco sobre una cápsula de color sólido (el estado de lectura, que se ve de lejos).
+struct BadgeStyle: ViewModifier {
+    var color: Color
+
+    func body(content: Content) -> some View {
+        content
+            .font(.caption)
+            .bold()
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(color)
+            )
+            .foregroundColor(.white)
+    }
+}
+
+/// Tarjeta: bloque con relleno, fondo suave y esquinas redondeadas (cada libro de la lista).
+/// Con `accent`, lleva una barra de ese color en el borde izquierdo (como en el prototipo).
+struct CardStyle: ViewModifier {
+    var accent: Color? = nil
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.leading, accent == nil ? 12 : 18)
+            .padding(.trailing, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.secondary.opacity(0.08))
+            )
+            .shadow(color: Color.black.opacity(0.06), radius: 3, x: 0, y: 1)
+            .overlay(alignment: .leading) {
+                if let accent {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(accent)
+                        .frame(width: 4)
+                        .padding(.vertical, 8)
+                        .padding(.leading, 6)
+                }
+            }
+    }
+}
+
 extension View {
     /// Aplica el estilo de texto secundario: `Text("…").bookCaption()`
     func bookCaption(color: Color = .secondary) -> some View {
         modifier(CaptionStyle(color: color))
+    }
+
+    /// Chip de color: `Text("Leyendo").bookChip(.blue)`
+    func bookChip(_ color: Color) -> some View {
+        modifier(ChipStyle(color: color))
+    }
+
+    /// Insignia sólida: `Text("Leído").bookBadge(.green)`
+    func bookBadge(_ color: Color) -> some View {
+        modifier(BadgeStyle(color: color))
+    }
+
+    /// Tarjeta de la lista: `HStack { … }.bookCard()`, o con barra de color: `.bookCard(accent: .green)`
+    func bookCard(accent: Color? = nil) -> some View {
+        modifier(CardStyle(accent: accent))
+    }
+}
+
+extension ReadingState {
+    /// Texto que se muestra. El valor guardado en el JSON (rawValue) no cambia: «Terminado» se ve como «Leído».
+    var label: String {
+        switch self {
+        case .pending: return "Pendiente"
+        case .reading: return "Leyendo"
+        case .finished: return "Leído"
+        }
+    }
+
+    /// Color de cada estado, el mismo en la fila, el detalle y el botón de marcar.
+    var color: Color {
+        switch self {
+        case .pending: return .gray
+        case .reading: return .bookAccent
+        case .finished: return .green
+        }
+    }
+}
+
+/// Fechas en español y en formato corto («21 dic 2026»), igual en todos los sistemas.
+enum BookDate {
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.dateFormat = "d MMM yyyy"
+        return formatter
+    }()
+
+    static func short(_ date: Date) -> String {
+        formatter.string(from: date)
     }
 }
 

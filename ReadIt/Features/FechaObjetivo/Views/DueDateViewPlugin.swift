@@ -33,8 +33,8 @@ struct DueDateRowView: View {
 
     var body: some View {
         if let dueDate {
-            Text("Vence: \(dueDate.formatted(date: .abbreviated, time: .omitted))")
-                .bookCaption()
+            Text("Vence el \(BookDate.short(dueDate))")
+                .bookChip(.orange)
         }
     }
 }

@@ -64,6 +64,13 @@ struct ReadItApp: App {
         PluginRegistry.shared.register(progress)
         _progressVM = State(wrappedValue: progress)
 #endif
+        // Búsqueda y orden va justo después de Progreso: su buscador sale el primero en la cabecera
+        // de la lista. (Ordenar antes o después de filtrar da lo mismo: los filtros no cambian el orden.)
+#if BusquedaOrden
+        let searchSort = BookSearchSortViewModel(config: config)
+        PluginRegistry.shared.register(searchSort)
+        _searchSortVM = State(wrappedValue: searchSort)
+#endif
 #if Categorias
         let categories = CategoriesViewModel(config: config)
         PluginRegistry.shared.register(categories)
@@ -93,11 +100,6 @@ struct ReadItApp: App {
         let contentAlerts = ContentAlertsViewModel(config: config)
         PluginRegistry.shared.register(contentAlerts)
         _contentAlertsVM = State(wrappedValue: contentAlerts)
-#endif
-#if BusquedaOrden
-        let searchSort = BookSearchSortViewModel(config: config)
-        PluginRegistry.shared.register(searchSort)
-        _searchSortVM = State(wrappedValue: searchSort)
 #endif
 #if Estadisticas
         let stats = StatsViewModel(config: config)
@@ -141,7 +143,7 @@ struct ReadItApp: App {
 #if Temporizador
                 if config.enableTimer {
                     ReadingTimerView()
-                        .tabItem { Label("Temporizador", systemImage: "timer") }
+                        .tabItem { Label("Temporizador", systemImage: "clock") }
                 }
 #endif
 #if Estadisticas
@@ -159,7 +161,7 @@ struct ReadItApp: App {
 #if RegistroActividad
                 if config.enableActivityLog {
                     ActivityLogView()
-                        .tabItem { Label("Actividad", systemImage: "clock") }
+                        .tabItem { Label("Actividad", systemImage: "calendar") }
                 }
 #endif
                 SettingsView()
@@ -218,7 +220,7 @@ struct ReadItApp: App {
 #if Temporizador
                     if config.enableTimer {
                         NavigationLink(value: "temporizador") {
-                            Label("Temporizador", systemImage: "timer")
+                            Label("Temporizador", systemImage: "clock")
                         }
                     }
 #endif
@@ -239,7 +241,7 @@ struct ReadItApp: App {
 #if RegistroActividad
                     if config.enableActivityLog {
                         NavigationLink(value: "actividad") {
-                            Label("Actividad", systemImage: "clock")
+                            Label("Actividad", systemImage: "calendar")
                         }
                     }
 #endif
@@ -247,6 +249,9 @@ struct ReadItApp: App {
                         Label("Ajustes", systemImage: "gearshape")
                     }
                 }
+                // Ancho de la barra lateral: empieza en 220, nunca baja de 170 (para que se lean
+                // «Estadísticas» o «Temporizador») y se puede arrastrar hasta 320.
+                .navigationSplitViewColumnWidth(min: 170, ideal: 220, max: 320)
             } detail: {
                 switch selection {
                 case "libros":

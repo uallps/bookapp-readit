@@ -13,9 +13,7 @@ extension BookSearchSortViewModel: ViewPlugin, BookListPlugin {
     }
 
     func bookListHeaderView(books: [Book]) -> some View {
-        Section {
-            BookSearchSortControls(viewModel: self)
-        }
+        BookSearchSortControls(viewModel: self)
     }
 
     func filterBooks(_ books: [Book]) -> [Book] {

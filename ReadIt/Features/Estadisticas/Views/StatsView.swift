@@ -139,7 +139,7 @@ struct StatsView: View {
         color: Color
     ) -> some View {
         HStack(spacing: 12) {
-            Text(state.rawValue)
+            Text(state.label)
                 .font(.subheadline)
                 .bold()
                 .foregroundColor(color)

@@ -18,6 +18,29 @@ struct BookDetailView: View {
 
     private var detailForm: some View {
         Form {
+            // Cabecera: el libro de un vistazo (se actualiza al editar los campos de abajo).
+            Section {
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: "books.vertical.fill")
+                        .font(.title2)
+                        .foregroundColor(book.state.color)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(book.title.isEmpty ? "Nuevo libro" : book.title)
+                            .font(.title2)
+                            .bold()
+                        if let author = book.author, !author.isEmpty {
+                            Text(author)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Text(book.state.label)
+                        .bookBadge(book.state.color)
+                }
+                .padding(.vertical, 6)
+            }
+
             Section(header: Text("Información del libro")) {
                 TextField("Título del libro", text: $book.title)
 
@@ -30,7 +53,7 @@ struct BookDetailView: View {
             Section(header: Text("Estado")) {
                 Picker("Estado de lectura", selection: $book.state) {
                     ForEach(ReadingState.allCases, id: \.self) { state in
-                        Text(state.rawValue).tag(state)
+                        Text(state.label).tag(state)
                     }
                 }
                 .pickerStyle(.segmented)
