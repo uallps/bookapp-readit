@@ -123,6 +123,87 @@ extension ReadingState {
     }
 }
 
+// MARK: - Páginas de tarjetas (Estadísticas, Reto anual, Actividad, Ajustes, Temporizador)
+
+/// Pantalla con scroll: título grande arriba y debajo tarjetas, como «Mi biblioteca».
+/// Sustituye al `Form`, que en Linux y Windows se estira de lado a lado y deja los números
+/// pegados al borde derecho, lejos de su texto.
+struct CardPage<Content: View>: View {
+    let title: String
+    let subtitle: String?
+    let content: Content
+
+    init(_ title: String, subtitle: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.subtitle = subtitle
+        self.content = content()
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.title2)
+                        .bold()
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+
+                content
+            }
+            .padding(16)
+        }
+    }
+}
+
+/// Tarjeta con título: hace el papel de un `Section(header:)` dentro de una `CardPage`.
+struct CardSection<Content: View>: View {
+    let title: String?
+    let content: Content
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let title {
+                Text(title)
+                    .font(.headline)
+            }
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bookCard()
+    }
+}
+
+/// Cifra destacada: el número grande y debajo qué es. Se ponen varias en un `HStack`.
+struct StatTile: View {
+    let value: String
+    let label: String
+    var color: Color = .bookAccent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(.title2)
+                .bold()
+                .foregroundColor(color)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bookCard(accent: color)
+    }
+}
+
 /// Fechas en español y en formato corto («21 dic 2026»), igual en todos los sistemas.
 enum BookDate {
     private static let formatter: DateFormatter = {

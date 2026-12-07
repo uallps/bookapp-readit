@@ -215,38 +215,38 @@ struct ReadItApp: App {
             NavigationSplitView {
                 List(selection: $selection) {
                     NavigationLink(value: "libros") {
-                        Label("Libros", systemImage: "books.vertical")
+                        sidebarLabel("Libros", systemImage: "books.vertical", value: "libros")
                     }
 #if Temporizador
                     if config.enableTimer {
                         NavigationLink(value: "temporizador") {
-                            Label("Temporizador", systemImage: "clock")
+                            sidebarLabel("Temporizador", systemImage: "clock", value: "temporizador")
                         }
                     }
 #endif
 #if Estadisticas
                     if config.enableStats {
                         NavigationLink(value: "estadisticas") {
-                            Label("Estadísticas", systemImage: "checklist")
+                            sidebarLabel("Estadísticas", systemImage: "checklist", value: "estadisticas")
                         }
                     }
 #endif
 #if RetoAnual
                     if config.enableAnnualChallenge {
                         NavigationLink(value: "retoAnual") {
-                            Label("Reto Anual", systemImage: "star.fill")
+                            sidebarLabel("Reto Anual", systemImage: "star.fill", value: "retoAnual")
                         }
                     }
 #endif
 #if RegistroActividad
                     if config.enableActivityLog {
                         NavigationLink(value: "actividad") {
-                            Label("Actividad", systemImage: "calendar")
+                            sidebarLabel("Actividad", systemImage: "calendar", value: "actividad")
                         }
                     }
 #endif
                     NavigationLink(value: "ajustes") {
-                        Label("Ajustes", systemImage: "gearshape")
+                        sidebarLabel("Ajustes", systemImage: "gearshape", value: "ajustes")
                     }
                 }
                 // Ancho de la barra lateral: empieza en 220, nunca baja de 170 (para que se lean
@@ -340,5 +340,25 @@ struct ReadItApp: App {
 
 #endif
         }
+    }
+
+    /// Opción de la barra lateral. En Mac la List ya resalta la opción elegida; en Linux y Windows
+    /// no, así que se marca a mano con fondo y color de acento para saber en qué pantalla estás.
+    @ViewBuilder
+    private func sidebarLabel(_ title: String, systemImage: String, value: String) -> some View {
+#if os(macOS)
+        Label(title, systemImage: systemImage)
+#else
+        let isSelected = selection == value
+        Label(title, systemImage: systemImage)
+            .foregroundColor(isSelected ? .bookAccent : .primary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(isSelected ? Color.bookAccent.opacity(0.15) : Color.clear)
+            )
+#endif
     }
 }

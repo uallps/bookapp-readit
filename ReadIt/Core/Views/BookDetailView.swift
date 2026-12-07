@@ -42,12 +42,16 @@ struct BookDetailView: View {
             }
 
             Section(header: Text("Información del libro")) {
-                TextField("Título del libro", text: $book.title)
+                labeledField("Título") {
+                    TextField("Título del libro", text: $book.title)
+                }
 
-                TextField("Autor", text: Binding(
-                    get: { book.author ?? "" },
-                    set: { book.author = $0.isEmpty ? nil : $0 }
-                ))
+                labeledField("Autor") {
+                    TextField("Autor", text: Binding(
+                        get: { book.author ?? "" },
+                        set: { book.author = $0.isEmpty ? nil : $0 }
+                    ))
+                }
             }
 
             Section(header: Text("Estado")) {
@@ -67,6 +71,24 @@ struct BookDetailView: View {
 #if os(macOS)
         // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho, como en iPhone y Linux.
         .formStyle(.grouped)
+#endif
+    }
+
+    /// Campo con su nombre delante («Título», «Autor»). En Linux y Windows el TextField solo
+    /// muestra el texto gris mientras está vacío, así que sin esto no se sabe qué es cada campo.
+    /// En Mac e iPhone el propio Form ya pone el nombre, así que ahí se deja el campo tal cual.
+    @ViewBuilder
+    private func labeledField<Field: View>(_ label: String, @ViewBuilder field: () -> Field) -> some View {
+#if os(macOS) || os(iOS)
+        field()
+#else
+        HStack(spacing: 12) {
+            Text(label)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .frame(width: 60, alignment: .leading)
+            field()
+        }
 #endif
     }
 }

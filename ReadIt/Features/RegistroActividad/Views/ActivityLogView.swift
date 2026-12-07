@@ -70,28 +70,13 @@ struct ActivityLogView: View {
         let provider = config.storageType.makeProvider()
         let allEntries = vm.allEntries()
 
-        Form {
-            Section(header: Text("Resumen de actividad")) {
-                HStack {
-                    Text("Total de entradas")
-                        .font(.subheadline)
-                    Spacer()
-                    Text("\(allEntries.count)")
-                        .font(.subheadline)
-                        .bold()
-                }
-
-                HStack {
-                    Text("Días con actividad")
-                        .font(.subheadline)
-                    Spacer()
-                    Text("\(vm.activeDaysCount)")
-                        .font(.subheadline)
-                        .bold()
-                }
+        CardPage("Actividad", subtitle: "Lo que vas leyendo cada día") {
+            HStack(spacing: 12) {
+                StatTile(value: "\(allEntries.count)", label: "Entradas registradas")
+                StatTile(value: "\(vm.activeDaysCount)", label: "Días con actividad", color: .green)
             }
 
-            Section(header: Text("Registrar nueva actividad")) {
+            CardSection("Registrar nueva actividad") {
                 if books.isEmpty {
                     Text("Añade al menos un libro en la biblioteca para registrar actividad.")
                         .font(.caption)
@@ -116,7 +101,7 @@ struct ActivityLogView: View {
                 }
             }
 
-            Section(header: Text("Historial reciente")) {
+            CardSection("Historial reciente") {
                 if allEntries.isEmpty {
                     Text("Todavía no hay entradas de actividad.")
                         .font(.caption)
@@ -144,10 +129,6 @@ struct ActivityLogView: View {
                 }
             }
         }
-#if os(macOS)
-        // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho, como en iPhone y Linux.
-        .formStyle(.grouped)
-#endif
         .navigationTitle("Actividad")
         .onAppear {
             loadBooks(using: provider)

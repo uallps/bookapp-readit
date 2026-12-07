@@ -114,17 +114,31 @@ struct BookListView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(book.state == .finished ? "Marcar como pendiente" : "Marcar como terminado")
 
-            Button(action: { selectedBookID = book.id }) {
-                BookRowView(book: book)
-                    .contextMenu {
-                        Button("Eliminar libro") {
-                            viewModel.removeBook(id: book.id)
-                        }
-                    }
-            }
-            .buttonStyle(.plain)
+            openDetailButton(for: book)
         }
         .bookCard(accent: book.state.color)
+    }
+
+    /// La fila (título, autor, chips, estado): al pulsarla se abre el detalle.
+    @ViewBuilder
+    private func openDetailButton(for book: Book) -> some View {
+        let row = BookRowView(book: book)
+            .contextMenu {
+                Button("Eliminar libro") {
+                    viewModel.removeBook(id: book.id)
+                }
+            }
+#if os(Linux)
+        // En GTK un Button, aunque sea .plain, dibuja una línea fina debajo (la sombra del tema).
+        // Con un toque sobre la fila se abre igual y la tarjeta queda limpia.
+        row.onTapGesture { selectedBookID = book.id }
+#else
+        // En Windows se mantiene el Button: el script de la CI pulsa sobre el título y lo necesita.
+        Button(action: { selectedBookID = book.id }) {
+            row
+        }
+        .buttonStyle(.plain)
+#endif
     }
 
     private var backButton: some View {

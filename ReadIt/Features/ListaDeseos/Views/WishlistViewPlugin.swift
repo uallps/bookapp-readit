@@ -30,7 +30,7 @@ extension WishlistViewModel: ViewPlugin {
     }
 }
 
-// MARK: - BookListPlugin: el chip «Wishlist» encima de la lista y su filtro
+// MARK: - BookListPlugin: el chip «Lista de deseos» encima de la lista y su filtro
 
 extension WishlistViewModel: BookListPlugin {
     // isEnabled ya está declarado arriba: vale para los dos protocolos.
@@ -46,7 +46,7 @@ extension WishlistViewModel: BookListPlugin {
     }
 }
 
-/// Chip «Wishlist»: al pulsarlo se activa o desactiva el filtro.
+/// Chip «Lista de deseos»: al pulsarlo se activa o desactiva el filtro.
 struct WishlistFilterChip: View {
     let viewModel: WishlistViewModel
 
@@ -54,7 +54,7 @@ struct WishlistFilterChip: View {
         let vm = viewModel
         let isSelected = vm.showOnlyWishlist
         Button(action: { vm.showOnlyWishlist.toggle() }) {
-            Text("Wishlist")
+            Text("Lista de deseos")
                 .font(.subheadline)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)

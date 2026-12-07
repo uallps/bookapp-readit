@@ -5,50 +5,39 @@ struct ReadingTimerView: View {
     @Environment(ReadingTimerViewModel.self) private var timerVM
 
     var body: some View {
-        VStack(spacing: 24) {
-            Text("Sesión de lectura")
-                .font(.title2)
-                .bold()
+        CardPage("Temporizador", subtitle: "Mide cuánto tiempo lees") {
+            CardSection("Sesión de lectura") {
+                VStack(spacing: 16) {
+                    Text(timerVM.formattedElapsed)
+                        .font(.largeTitle)
+                        .bold()
+                        .foregroundColor(timerVM.isRunning ? .bookAccent : .primary)
 
-            Text(timerVM.formattedElapsed)
-                .font(.largeTitle)
-                .bold()
-                .padding(.vertical, 12)
+                    HStack(spacing: 16) {
+                        Button(timerVM.isRunning ? "Pausar" : "Iniciar") {
+                            timerVM.toggle()
+                        }
+                        .buttonStyle(.borderedProminent)
 
-            HStack(spacing: 16) {
-                Button(timerVM.isRunning ? "Pausar" : "Iniciar") {
-                    timerVM.toggle()
+                        Button("Reiniciar") {
+                            timerVM.reset()
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(timerVM.elapsedSeconds == 0 && !timerVM.isRunning)
+
+                        Button("Guardar sesión") {
+                            timerVM.saveSession()
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(timerVM.elapsedSeconds == 0)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-
-                Button("Reiniciar") {
-                    timerVM.reset()
-                }
-                .buttonStyle(.bordered)
-                .disabled(timerVM.elapsedSeconds == 0 && !timerVM.isRunning)
-
-                Button("Guardar sesión") {
-                    timerVM.saveSession()
-                }
-                .buttonStyle(.bordered)
-                .disabled(timerVM.elapsedSeconds == 0)
-            }
-
-            Divider()
+                .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-
-            VStack(spacing: 6) {
-                Text("Tiempo total registrado")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                Text(timerVM.formattedTotal)
-                    .font(.title3)
-                    .bold()
             }
 
-            Spacer()
+            StatTile(value: timerVM.formattedTotal, label: "Tiempo total registrado", color: .green)
         }
-        .padding(24)
         .navigationTitle("Temporizador")
     }
 }
