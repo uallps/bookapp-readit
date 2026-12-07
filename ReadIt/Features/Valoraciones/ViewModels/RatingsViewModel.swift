@@ -11,10 +11,12 @@ final class RatingsViewModel: DataPlugin {
         didSet { save() }
     }
 
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: RatingsStorageProvider
     @ObservationIgnored private var loaded = false
 
-    init(storageProvider: RatingsStorageProvider = JSONRatingsStorageProvider()) {
+    init(config: AppConfig, storageProvider: RatingsStorageProvider = JSONRatingsStorageProvider()) {
+        self.config = config
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadRatings() }
     }

@@ -3,8 +3,6 @@ import SwiftUI
 struct BookListView: View {
     @State private var viewModel: BookListViewModel
     @State private var selectedBookID: UUID?
-    /// La configuración la crea la app y llega por el entorno: es la misma que edita Ajustes.
-    @Environment(AppConfig.self) private var config
 
     init(storageProvider: StorageProvider = StorageFactory.makeDefault()) {
         _viewModel = State(wrappedValue: BookListViewModel(storageProvider: storageProvider))
@@ -55,23 +53,15 @@ struct BookListView: View {
 
     private var bookListContent: some View {
         List {
-#if Recordatorios && FechaObjetivo
-                    // Panel de recordatorios y avisos de vencimiento (O3)
-                    if config.enableReminders {
-                        Section(header: Text("Recordatorios")) {
-                            RemindersBannerView(books: viewModel.books)
-                        }
-                    }
-#endif
-                    // Punto de extensión: lo que cada plugin de lista activo pone encima de los libros.
-                    ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
-                        pluginView.view
-                    }
+            // Punto de extensión: lo que cada plugin de lista activo pone encima de los libros.
+            ForEach(PluginRegistry.shared.bookListHeaderViews(books: viewModel.books)) { pluginView in
+                pluginView.view
+            }
 
-                    ForEach(filteredBooks) { book in
-                        bookRow(book: book)
-                    }
-                }
+            ForEach(filteredBooks) { book in
+                bookRow(book: book)
+            }
+        }
     }
 
     private var selectedBook: Book? {
@@ -102,15 +92,12 @@ struct BookListView: View {
             .accessibilityLabel(book.state == .finished ? "Marcar como pendiente" : "Marcar como terminado")
 
             Button(action: { selectedBookID = book.id }) {
-                BookRowView(
-                    book: book,
-                    showDueDates: config.showDueDates
-                )
-                .contextMenu {
-                    Button("Eliminar libro") {
-                        viewModel.removeBook(id: book.id)
+                BookRowView(book: book)
+                    .contextMenu {
+                        Button("Eliminar libro") {
+                            viewModel.removeBook(id: book.id)
+                        }
                     }
-                }
             }
             .buttonStyle(.plain)
         }
@@ -130,5 +117,4 @@ struct BookListView: View {
             set: { viewModel.updateBook($0) }
         )
     }
-
 }

@@ -3,11 +3,6 @@ import SwiftUI
 /// Fila de un libro con insignias en formato pastilla (pill).
 struct BookRowView: View {
     let book: Book
-    let showDueDates: Bool
-
-#if FechaObjetivo
-    @Environment(DueDateViewModel.self) private var dueDateVM
-#endif
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -21,14 +16,6 @@ struct BookRowView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
-
-#if FechaObjetivo
-                // Fecha objetivo (O2)
-                if showDueDates, let dueDate = dueDateVM.dueDate(for: book.id) {
-                    Text("Vence: \(dueDate.formatted(date: .abbreviated, time: .omitted))")
-                        .bookCaption()
-                }
-#endif
 
                 // Punto de extensión: lo que aporta cada plugin activo, en orden de registro.
                 ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in

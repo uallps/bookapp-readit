@@ -115,17 +115,17 @@ struct ReadItApp: App {
         _activityVM = State(wrappedValue: activity)
 #endif
 #if Valoraciones
-        let ratings = RatingsViewModel()
+        let ratings = RatingsViewModel(config: config)
         PluginRegistry.shared.register(ratings)
         _ratingsVM = State(wrappedValue: ratings)
 #endif
 #if FechaObjetivo
-        let dueDates = DueDateViewModel()
+        let dueDates = DueDateViewModel(config: config)
         PluginRegistry.shared.register(dueDates)
         _dueDateVM = State(wrappedValue: dueDates)
 #endif
 #if Recordatorios && FechaObjetivo
-        let reminders = RemindersViewModel()
+        let reminders = RemindersViewModel(config: config)
         PluginRegistry.shared.register(reminders)
         _remindersVM = State(wrappedValue: reminders)
 #endif
