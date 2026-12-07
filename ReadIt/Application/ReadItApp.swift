@@ -127,7 +127,7 @@ struct ReadItApp: App {
         _dueDateVM = State(wrappedValue: dueDates)
 #endif
 #if Recordatorios && FechaObjetivo
-        let reminders = RemindersViewModel(config: config)
+        let reminders = RemindersViewModel(config: config, dueDateVM: dueDates)
         PluginRegistry.shared.register(reminders)
         _remindersVM = State(wrappedValue: reminders)
 #endif

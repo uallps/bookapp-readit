@@ -70,12 +70,14 @@ package "Núcleo" {
   class BookRowView
   class BookDetailView
   class SettingsView
+  class DetailSection
 }
 
 ReadItApp ..> PluginRegistry : registra los plugins
 BookListView ..> PluginRegistry
 BookRowView ..> PluginRegistry
 BookDetailView ..> PluginRegistry
+BookDetailView ..> DetailSection
 SettingsView ..> PluginRegistry
 
 ' ===== Ejemplo: el plugin de Progreso =====
@@ -84,14 +86,14 @@ class ProgressViewModel {
   isEnabled: Bool
   getProgress(bookId)
   updateProgress(bookId, current, total)
+  progressDetailSection(bookId)
 }
 class ProgressRowView
-class ProgressDetailView
 
 DataPlugin <|.. ProgressViewModel
 ViewPlugin <|.. ProgressViewModel
 ProgressViewModel ..> ProgressRowView
-ProgressViewModel ..> ProgressDetailView
+ProgressViewModel ..> DetailSection : sección del detalle
 
 note bottom of ProgressViewModel
   Uno de los 14 plugins. Guarda sus datos en

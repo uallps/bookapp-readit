@@ -17,7 +17,7 @@ extension RemindersViewModel: ViewPlugin, BookListPlugin {
             Text("Recordatorios")
                 .font(.subheadline)
                 .bold()
-            RemindersBannerView(books: books)
+            remindersBanner(books: books)
         }
     }
 }

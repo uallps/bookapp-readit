@@ -36,7 +36,7 @@ extension WishlistViewModel: BookListPlugin {
     // isEnabled ya está declarado arriba: vale para los dos protocolos.
 
     func bookListHeaderView(books: [Book]) -> some View {
-        WishlistFilterChip(viewModel: self)
+        wishlistFilterChip()
     }
 
     /// Con el chip activo, solo pasan los libros que están en la lista de deseos.
@@ -47,11 +47,13 @@ extension WishlistViewModel: BookListPlugin {
 }
 
 /// Chip «Lista de deseos»: al pulsarlo se activa o desactiva el filtro.
-struct WishlistFilterChip: View {
-    let viewModel: WishlistViewModel
-
-    var body: some View {
-        let vm = viewModel
+// Función del ViewModel y no un `struct View` aparte: una vista con @Environment o con un
+// ViewModel guardado va en su propio contenedor, y en Windows ese contenedor salía vacío dentro
+// de la tarjeta de la cabecera (no se veía nada). Es la misma regla que en el detalle.
+extension WishlistViewModel {
+    @ViewBuilder
+    func wishlistFilterChip() -> some View {
+        let vm = self
         let isSelected = vm.showOnlyWishlist
         Button(action: { vm.showOnlyWishlist.toggle() }) {
             Text("Lista de deseos")

@@ -27,10 +27,20 @@ struct ChipStyle: ViewModifier {
             .bold()
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
+#if os(Windows)
+            // En Windows, SwiftOpenUI solo pinta como fondo «de verdad» un Color o un
+            // RoundedRectangle/Rectangle relleno. Una Capsule se dibuja detrás y el texto la tapa
+            // (se veía como un aro con el texto en blanco encima).
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(color.opacity(0.15))
+            )
+#else
             .background(
                 Capsule()
                     .fill(color.opacity(0.15))
             )
+#endif
             .foregroundColor(color)
     }
 }
@@ -45,10 +55,18 @@ struct BadgeStyle: ViewModifier {
             .bold()
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
+#if os(Windows)
+            // Mismo motivo que en ChipStyle: en Windows, RoundedRectangle en vez de Capsule.
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(color)
+            )
+#else
             .background(
                 Capsule()
                     .fill(color)
             )
+#endif
             .foregroundColor(.white)
     }
 }
@@ -59,6 +77,26 @@ struct CardStyle: ViewModifier {
     var accent: Color? = nil
 
     func body(content: Content) -> some View {
+#if os(Windows)
+        // En Windows: sin sombra (su contenedor tiene tamaño fijo y la tarjeta no se estiraba a
+        // todo el ancho) y la barra de color en un HStack (el overlay la ponía a la derecha).
+        HStack(spacing: 10) {
+            if let accent {
+                Rectangle()
+                    .fill(accent)
+                    .frame(width: 4)
+            }
+            content
+        }
+        .padding(.leading, accent == nil ? 12 : 6)
+        .padding(.trailing, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.secondary.opacity(0.08))
+        )
+#else
         content
             .padding(.leading, accent == nil ? 12 : 18)
             .padding(.trailing, 14)
@@ -78,6 +116,7 @@ struct CardStyle: ViewModifier {
                         .padding(.leading, 6)
                 }
             }
+#endif
     }
 }
 

@@ -9,9 +9,12 @@ final class RemindersViewModel: FeaturePlugin {
     var readToday: Bool = false
 
     @ObservationIgnored let config: AppConfig
+    /// Las fechas objetivo (O2), de las que dependen los avisos. O3 ya exige O2 para compilar.
+    @ObservationIgnored let dueDateVM: DueDateViewModel
 
-    init(config: AppConfig) {
-    self.config = config
+    init(config: AppConfig, dueDateVM: DueDateViewModel) {
+        self.config = config
+        self.dueDateVM = dueDateVM
     }
 
     func urgentBooks(from books: [Book], dueDates: [UUID: Date]) -> [Book] {

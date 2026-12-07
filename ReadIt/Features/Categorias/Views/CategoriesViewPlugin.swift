@@ -25,7 +25,7 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
     }
 
     func bookListHeaderView(books: [Book]) -> some View {
-        CategoryFilterView(categories: categories(in: books))
+        categoryFilterBar(categories: categories(in: books))
     }
 
     func filterBooks(_ books: [Book]) -> [Book] {
