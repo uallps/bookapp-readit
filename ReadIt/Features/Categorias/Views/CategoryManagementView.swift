@@ -1,77 +1,82 @@
 #if Categorias
 import SwiftUI
 
-struct CategoryManagementView: View {
-    let bookId: UUID
+/// Sección «Categorías» del detalle: las que tiene el libro, las que se pueden añadir con un
+/// clic y el campo para crear una nueva, todo en un solo bloque.
+// Es una función del ViewModel y no un `struct View` aparte: en GTK, una vista con @State,
+// @Environment o un ViewModel guardado va en su propio contenedor, que no se estira a todo el
+// ancho y en el detalle no deja escribir en los campos. Así funciona como Valoración.
+extension CategoriesViewModel {
+    @ViewBuilder
+    func categoryManagementSection(bookId: UUID) -> some View {
+        // GTK4: capturar en variables locales antes de los Binding.
+        let vm = self
+        let id = bookId
+        let bookCategories = vm.categories(for: id)
+        let available = vm.availableCategories(for: id)
 
-    @Environment(CategoriesViewModel.self) private var categoriesVM
-    @State private var newCategory = ""
-
-    var body: some View {
-        Section(header: Text("Crear categoría")) {
-            TextField("Nombre de la categoría", text: $newCategory)
-            Button("Añadir categoría") {
-                categoriesVM.addCategory(newCategory, to: bookId)
-                newCategory = ""
-            }
-            .disabled(newCategory.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }
-
-        Section(header: Text("Añadir categoría existente")) {
-            if categoriesVM.allCategories.isEmpty {
-                Text("Todavía no hay categorías en la biblioteca")
-                    .foregroundColor(.secondary)
-            } else if availableCategoriesToAdd.isEmpty {
-                Text("Este libro ya tiene todas las categorías existentes")
-                    .foregroundColor(.secondary)
-            } else {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(availableCategoriesToAdd, id: \.self) { category in
-                            categoryButton(category)
-                        }
-                    }
-                    .padding(.vertical, 2)
-                }
-            }
-        }
-
-        Section(header: Text("Categorías asignadas")) {
-            let bookCategories = categoriesVM.categories(for: bookId)
+        DetailSection("Categorías") {
             if bookCategories.isEmpty {
-                Text("Sin categorías")
+                Text("Este libro no tiene categorías")
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
             }
 
             ForEach(bookCategories, id: \.self) { category in
                 HStack {
                     Text(category)
+                        .bookChip(.purple)
                     Spacer()
                     Button("Quitar") {
-                        categoriesVM.removeCategory(category, from: bookId)
+                        vm.removeCategory(category, from: id)
                     }
+                }
+            }
+
+            if !available.isEmpty {
+                Text("Añadir una que ya existe")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+
+                // Sin ScrollView(.horizontal): en GTK recortaba los botones.
+                HStack(spacing: 8) {
+                    ForEach(available, id: \.self) { category in
+                        Button("+ \(category)") {
+                            vm.addCategory(category, to: id)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            HStack(spacing: 8) {
+                TextField("Nueva categoría", text: Binding(
+                    get: { vm.newCategoryDraft },
+                    set: { vm.newCategoryDraft = $0 }
+                ))
+                // Sin .disabled: el borrador no redibuja la vista, así que el botón no se enteraría.
+                // Si el campo está vacío, simplemente no hace nada.
+                Button("Crear") {
+                    let name = vm.newCategoryDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    vm.newCategoryDraft = ""
+                    vm.addCategory(name, to: id)
                 }
             }
         }
     }
 
-    private var availableCategoriesToAdd: [String] {
-        categoriesVM.allCategories.filter { category in
-            !categoriesVM.categories(for: bookId).contains {
+    /// Categorías de la biblioteca que este libro todavía no tiene.
+    func availableCategories(for bookId: UUID) -> [String] {
+        allCategories.filter { category in
+            !categories(for: bookId).contains {
                 $0.caseInsensitiveCompare(category) == .orderedSame
             }
         }
-    }
-
-    private func categoryButton(_ category: String) -> some View {
-        Button(category) {
-            categoriesVM.addCategory(category, to: bookId)
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(Color.secondary.opacity(0.15)))
-        .buttonStyle(.plain)
     }
 }
 #endif

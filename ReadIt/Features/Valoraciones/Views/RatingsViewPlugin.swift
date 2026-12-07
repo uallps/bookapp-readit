@@ -16,7 +16,7 @@ extension RatingsViewModel: ViewPlugin {
     func bookDetailView(for book: Book) -> some View {
         let vm = self
         let bookId = book.id
-        Section(header: Text("Valoración y reseña")) {
+        DetailSection("Valoración y reseña") {
             RatingView(rating: Binding(
                 get: { vm.rating(for: bookId) },
                 set: { vm.setRating($0, for: bookId) }

@@ -11,7 +11,7 @@ extension DueDateViewModel: ViewPlugin {
     func bookDetailView(for book: Book) -> some View {
         let vm = self
         let bookId = book.id
-        Section(header: Text("Fecha objetivo")) {
+        DetailSection("Fecha objetivo") {
             DueDateView(dueDate: Binding(
                 get: { vm.dueDate(for: bookId) },
                 set: { vm.setDueDate($0, for: bookId) }

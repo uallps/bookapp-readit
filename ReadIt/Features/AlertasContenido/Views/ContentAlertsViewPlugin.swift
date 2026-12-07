@@ -9,7 +9,7 @@ extension ContentAlertsViewModel: ViewPlugin {
     }
 
     func bookDetailView(for book: Book) -> some View {
-        ContentAlertDetailsView(bookId: book.id)
+        contentAlertDetailSection(bookId: book.id)
     }
 
     func settingsView() -> some View {

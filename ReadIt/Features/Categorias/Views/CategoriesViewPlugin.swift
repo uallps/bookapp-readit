@@ -13,7 +13,7 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
     }
 
     func bookDetailView(for book: Book) -> some View {
-        CategoryManagementView(bookId: book.id)
+        categoryManagementSection(bookId: book.id)
     }
 
     func settingsView() -> some View {

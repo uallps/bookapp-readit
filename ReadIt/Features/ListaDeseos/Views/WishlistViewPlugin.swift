@@ -7,12 +7,12 @@ extension WishlistViewModel: ViewPlugin {
     /// El ajuste «Activar lista de deseos».
     var isEnabled: Bool { config.enableWishlist }
 
-    /// Sección «Lista de Deseos» del detalle. No aporta nada a la fila.
+    /// Sección «Lista de deseos» del detalle. No aporta nada a la fila.
     func bookDetailView(for book: Book) -> some View {
         // GTK4: capturar en variables locales antes de los Binding.
         let vm = self
         let bookId = book.id
-        Section(header: Text("Lista de Deseos")) {
+        DetailSection("Lista de deseos") {
             Toggle("En lista de deseos / Por comprar", isOn: Binding(
                 get: { vm.isInWishlist(bookId: bookId) },
                 set: { vm.setWishlist($0, for: bookId) }

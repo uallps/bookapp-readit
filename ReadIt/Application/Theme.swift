@@ -183,6 +183,41 @@ struct CardSection<Content: View>: View {
     }
 }
 
+/// Bloque del detalle de un libro. En Mac e iPhone es un `Section` del `Form` (como siempre);
+/// en Linux y Windows es una tarjeta, porque allí cada `Section` se ve como texto suelto con una
+/// línea debajo. Los plugins lo usan en su `bookDetailView(for:)` en lugar de `Section(header:)`.
+struct DetailSection<Content: View>: View {
+    let title: String?
+    var accent: Color? = nil
+    let content: Content
+
+    init(_ title: String? = nil, accent: Color? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.accent = accent
+        self.content = content()
+    }
+
+    var body: some View {
+#if os(macOS) || os(iOS)
+        if let title {
+            Section(header: Text(title)) { content }
+        } else {
+            Section { content }
+        }
+#else
+        VStack(alignment: .leading, spacing: 10) {
+            if let title {
+                Text(title)
+                    .font(.headline)
+            }
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bookCard(accent: accent)
+#endif
+    }
+}
+
 /// Cifra destacada: el número grande y debajo qué es. Se ponen varias en un `HStack`.
 struct StatTile: View {
     let value: String

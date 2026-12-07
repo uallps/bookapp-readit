@@ -12,7 +12,7 @@ extension ProgressViewModel: ViewPlugin {
     }
 
     func bookDetailView(for book: Book) -> some View {
-        ProgressDetailView(bookId: book.id, progressVM: self)
+        progressDetailSection(bookId: book.id)
     }
 
     func settingsView() -> some View {
@@ -45,19 +45,20 @@ struct ProgressRowView: View {
 
 /// Sección «Progreso de lectura» del detalle. Lee y escribe directamente en el plugin,
 /// sin @State intermedio ni onAppear/onChange.
-struct ProgressDetailView: View {
-    let bookId: UUID
-    let progressVM: ProgressViewModel
-
-    var body: some View {
+// Es una función del ViewModel y no un `struct View` aparte: en GTK, una vista con @State,
+// @Environment o un ViewModel guardado va en su propio contenedor, que no se estira a todo el
+// ancho y en el detalle no deja escribir en los campos. Así funciona como Valoración.
+extension ProgressViewModel {
+    @ViewBuilder
+    func progressDetailSection(bookId: UUID) -> some View {
         // GTK4: capturar en variables locales antes de los Binding.
-        let vm = progressVM
+        let vm = self
         let id = bookId
         let currentPage = vm.getProgress(bookId: id)?.currentPage ?? 0
         let totalPages = vm.getProgress(bookId: id)?.totalPages ?? 0
         let percent = totalPages > 0 ? Double(currentPage) / Double(totalPages) : 0.0
 
-        Section(header: Text("Progreso de lectura")) {
+        DetailSection("Progreso de lectura") {
             VStack(alignment: .leading, spacing: 12) {
                 ProgressView(value: percent)
 
@@ -71,9 +72,6 @@ struct ProgressDetailView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
-
-                Divider()
-                    .padding(.vertical, 4)
 
                 Stepper("Páginas leídas: \(currentPage)", value: Binding(
                     get: { vm.getProgress(bookId: id)?.currentPage ?? 0 },
