@@ -1,9 +1,23 @@
+import Foundation
 import SwiftUI
 
 // El tema de la app: colores y estilos en un solo sitio, añadidos con extensiones.
 extension Color {
-    /// Color principal de ReadIt.
-    static let bookAccent = Color(red: 0.19, green: 0.38, blue: 0.58)
+    /// Naranja oficial de la marca ReadIT (logo del búho).
+    static let readItOrange = Color(red: 1.0, green: 0.271, blue: 0.0)
+    /// Marrón terracota del birrete y del subrayado «IT» del logotipo.
+    static let readItTerracotta = Color(red: 0.722, green: 0.196, blue: 0.0)
+    /// Dorado de la borla y el pico del búho.
+    static let readItGold = Color(red: 1.0, green: 0.690, blue: 0.0)
+
+    /// Color principal de ReadIT (naranja de marca).
+    static let bookAccent = readItOrange
+    /// Azul índigo para el estado «Leyendo» y barras de progreso de lectura.
+    static let readingBlue = Color(red: 0.29, green: 0.50, blue: 0.92)
+    /// Verde esmeralda para el estado «Leído» y metas completadas.
+    static let finishedGreen = Color(red: 0.13, green: 0.72, blue: 0.45)
+    /// Azul legible para porcentajes de progreso (a juego con la barra de progreso).
+    static let progressBlue = readingBlue
 }
 
 /// Estilo del texto secundario de las filas (fecha, prioridad).
@@ -36,10 +50,8 @@ struct ChipStyle: ViewModifier {
                     .fill(color.opacity(0.15))
             )
 #else
-            .background(
-                Capsule()
-                    .fill(color.opacity(0.15))
-            )
+            .background(color.opacity(0.15))
+            .clipShape(Capsule())
 #endif
             .foregroundColor(color)
     }
@@ -62,10 +74,8 @@ struct BadgeStyle: ViewModifier {
                     .fill(color)
             )
 #else
-            .background(
-                Capsule()
-                    .fill(color)
-            )
+            .background(color)
+            .clipShape(Capsule())
 #endif
             .foregroundColor(.white)
     }
@@ -94,7 +104,7 @@ struct CardStyle: ViewModifier {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.secondary.opacity(0.08))
+                .fill(Color.secondary.opacity(0.09))
         )
 #else
         content
@@ -102,9 +112,11 @@ struct CardStyle: ViewModifier {
             .padding(.trailing, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
+            .background(Color.secondary.opacity(0.09))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.secondary.opacity(0.08))
+                    .strokeBorder(Color.secondary.opacity(0.18), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.06), radius: 3, x: 0, y: 1)
             .overlay(alignment: .leading) {
@@ -140,6 +152,29 @@ extension View {
     func bookCard(accent: Color? = nil) -> some View {
         modifier(CardStyle(accent: accent))
     }
+
+    /// Aplica un color de texto solo si no es `nil`.
+    /// En SwiftOpenUI (Linux/Windows), `Color.primary` está fijado a negro (`#000000`) y no se
+    /// adapta al modo oscuro; omitir el modificador deja que el tema del sistema elija el color.
+    @ViewBuilder
+    func optionalForegroundColor(_ color: Color?) -> some View {
+        if let color {
+            self.foregroundColor(color)
+        } else {
+            self
+        }
+    }
+
+    /// En escritorio muestra «ReadIT» fijo en la barra de ventana (evita repetir el título de CardPage);
+    /// en iOS conserva el título de cada sección en la barra de navegación móvil.
+    @ViewBuilder
+    func appNavigationTitle(_ sectionTitle: String) -> some View {
+#if os(iOS)
+        self.navigationTitle(sectionTitle)
+#else
+        self.navigationTitle("ReadIT")
+#endif
+    }
 }
 
 extension ReadingState {
@@ -156,8 +191,8 @@ extension ReadingState {
     var color: Color {
         switch self {
         case .pending: return .gray
-        case .reading: return .bookAccent
-        case .finished: return .green
+        case .reading: return .readingBlue
+        case .finished: return .finishedGreen
         }
     }
 }
@@ -257,6 +292,35 @@ struct DetailSection<Content: View>: View {
     }
 }
 
+/// Fila estándar de un ajuste de plugin: nombre en el extremo izquierdo e interruptor en el extremo derecho.
+struct PluginSettingToggle: View {
+    let title: String
+    let isOn: Binding<Bool>
+
+    init(_ title: String, isOn: Binding<Bool>) {
+        self.title = title
+        self.isOn = isOn
+    }
+
+    var body: some View {
+#if os(Windows)
+        // En Windows, Toggle es un checkbox nativo con su etiqueta integrada.
+        Toggle(title, isOn: isOn)
+#else
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.subheadline)
+                .bold()
+                .lineLimit(1)
+            Spacer()
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+        }
+#endif
+    }
+}
+
 /// Cifra destacada: el número grande y debajo qué es. Se ponen varias en un `HStack`.
 struct StatTile: View {
     let value: String
@@ -275,6 +339,169 @@ struct StatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .bookCard(accent: color)
+    }
+}
+
+// MARK: - Identidad visual ReadIT y métricas
+
+/// Icono cuadrado redondeado del búho de ReadIT (carga el PNG del recurso en SwiftPM o Assets en Xcode).
+struct ReadItOwlMark: View {
+    var size: CGFloat = 34
+
+    var body: some View {
+#if SWIFT_PACKAGE
+        if let path = Bundle.module.path(forResource: "ReadItOwl", ofType: "png") {
+            Image(filePath: path)
+                .resizable()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
+        } else {
+            fallbackMark
+        }
+#else
+        Image("ReadItLogo")
+            .resizable()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
+#endif
+    }
+
+    private var fallbackMark: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.22)
+                .fill(Color.readItOrange)
+            Image(systemName: "books.vertical.fill")
+                .foregroundColor(.white)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// Cabecera de marca en la barra lateral con el búho y el logotipo «ReadIT» con «IT» subrayado.
+struct ReadItBrandHeader: View {
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            ReadItOwlMark(size: 40)
+
+            HStack(alignment: .top, spacing: 0) {
+                Text("Read")
+                    .font(.title)
+                    .bold()
+                    .foregroundColor(.readItOrange)
+                VStack(spacing: 1) {
+                    Text("IT")
+                        .font(.title)
+                        .bold()
+                        .foregroundColor(.readItTerracotta)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.readItTerracotta)
+                        .frame(width: 26, height: 3.5)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Cifra grande para tarjetas destacadas (estilo Prototipo 2: «12 / 20» y «75%»).
+struct HeroMetric: View {
+    let value: String
+    let label: String
+    var color: Color = .bookAccent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(value)
+                .font(.largeTitle)
+                .bold()
+                .foregroundColor(color)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+}
+
+private struct FractionalCapsule: Shape {
+    var fraction: Double
+
+#if SWIFT_PACKAGE
+    typealias Body = Never
+    var body: Never { fatalError() }
+#endif
+
+    func path(in rect: CGRect) -> Path {
+        let clamped = min(max(fraction, 0), 1)
+        guard clamped > 0, rect.size.width > 0, rect.size.height > 0 else { return Path() }
+        let fillWidth = min(rect.size.width, max(rect.size.height, rect.size.width * CGFloat(clamped)))
+        let fillRect = CGRect(
+            x: rect.origin.x,
+            y: rect.origin.y,
+            width: fillWidth,
+            height: rect.size.height
+        )
+        return Capsule().path(in: fillRect)
+    }
+}
+
+/// Barra de progreso con el color de marca (sin GeometryReader para evitar parpadeo en GTK4).
+struct BrandProgressBar: View {
+    let value: Double
+    var color: Color = .bookAccent
+    var height: CGFloat = 10
+
+    var body: some View {
+        let progress = min(max(value, 0), 1)
+#if os(Windows)
+        ProgressView(value: progress)
+#else
+        ZStack(alignment: .leading) {
+            Capsule()
+                .fill(Color.secondary.opacity(0.16))
+            FractionalCapsule(fraction: progress)
+                .fill(color)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+#endif
+    }
+}
+
+/// Fila de gráfico de barras horizontal (estilo Prototipo 2), consistente en todos los backends.
+struct HorizontalBarRow: View {
+    let label: String
+    let count: Int
+    let maxCount: Int
+    var color: Color = .bookAccent
+
+    var body: some View {
+        let ratio = maxCount > 0 ? Double(count) / Double(maxCount) : 0
+        let trackWidth: CGFloat = 160
+
+        HStack(spacing: 10) {
+            Text(label)
+                .font(.subheadline)
+                .lineLimit(1)
+                .frame(width: 100, alignment: .leading)
+
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.secondary.opacity(0.15))
+                    .frame(width: trackWidth, height: 8)
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(color)
+                    .frame(width: count > 0 ? max(8, trackWidth * ratio) : 0, height: 8)
+            }
+
+            Spacer()
+
+            Text("\(count)")
+                .font(.subheadline)
+                .bold()
+                .foregroundColor(color)
+        }
     }
 }
 

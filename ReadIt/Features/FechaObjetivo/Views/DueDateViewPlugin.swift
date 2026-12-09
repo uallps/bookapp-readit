@@ -21,7 +21,7 @@ extension DueDateViewModel: ViewPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Mostrar fecha objetivo", isOn: Binding(
+        PluginSettingToggle("Fecha objetivo", isOn: Binding(
             get: { config.showDueDates },
             set: { config.showDueDates = $0 }
         ))

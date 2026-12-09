@@ -14,7 +14,7 @@ extension ContentAlertsViewModel: ViewPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Mostrar alertas de contenido sensible", isOn: Binding(
+        PluginSettingToggle("Alertas de contenido", isOn: Binding(
             get: { config.enableContentAlerts },
             set: { config.enableContentAlerts = $0 }
         ))

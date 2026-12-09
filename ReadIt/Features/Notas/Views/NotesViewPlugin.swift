@@ -10,7 +10,7 @@ extension NotesViewModel: ViewPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        return Toggle("Activar notas y citas", isOn: Binding(
+        return PluginSettingToggle("Notas y citas", isOn: Binding(
             get: { config.enableNotes },
             set: { config.enableNotes = $0 }
         ))

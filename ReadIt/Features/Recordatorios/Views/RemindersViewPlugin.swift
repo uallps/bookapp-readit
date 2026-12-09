@@ -6,7 +6,7 @@ extension RemindersViewModel: ViewPlugin, BookListPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Activar recordatorios", isOn: Binding(
+        PluginSettingToggle("Recordatorios", isOn: Binding(
             get: { config.enableReminders },
             set: { config.enableReminders = $0 }
         ))

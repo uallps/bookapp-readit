@@ -12,7 +12,7 @@ extension ReadingTimerViewModel: ViewPlugin {
     func settingsView() -> some View {
         // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
-        Toggle("Activar temporizador de lectura", isOn: Binding(
+        PluginSettingToggle("Temporizador de lectura", isOn: Binding(
             get: { config.enableTimer },
             set: { config.enableTimer = $0 }
         ))

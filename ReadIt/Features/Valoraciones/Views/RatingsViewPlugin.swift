@@ -26,7 +26,7 @@ extension RatingsViewModel: ViewPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Activar valoraciones y reseñas", isOn: Binding(
+        PluginSettingToggle("Valoraciones y reseñas", isOn: Binding(
             get: { config.enableRatings },
             set: { config.enableRatings = $0 }
         ))

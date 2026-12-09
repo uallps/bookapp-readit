@@ -6,7 +6,7 @@ extension BookSearchSortViewModel: ViewPlugin, BookListPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Activar búsqueda y ordenación", isOn: Binding(
+        PluginSettingToggle("Búsqueda y ordenación", isOn: Binding(
             get: { config.enableSearchAndSort },
             set: { config.enableSearchAndSort = $0 }
         ))

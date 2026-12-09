@@ -23,7 +23,46 @@ struct StatsView: View {
         let provider = config.storageType.makeProvider()
 
         CardPage("Estadísticas", subtitle: summary.totalBooks == 1 ? "1 libro en tu biblioteca" : "\(summary.totalBooks) libros en tu biblioteca") {
-            // Recuento por estado de lectura: una cifra grande por estado, con su color.
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    HStack(spacing: 28) {
+                        HeroMetric(
+                            value: "\(summary.finishedBooks) / \(summary.totalBooks)",
+                            label: "libros leídos",
+                            color: .finishedGreen
+                        )
+                        HeroMetric(
+                            value: "\(Int(summary.completionPercentage * 100))%",
+                            label: "completados",
+                            color: .readItOrange
+                        )
+                    }
+                    Spacer()
+                    Button {
+                        vm.refresh(using: provider)
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Actualizar estadísticas")
+                }
+
+                BrandProgressBar(value: summary.completionPercentage, color: .finishedGreen, height: 10)
+
+                HStack {
+                    Text("Completados: \(summary.finishedBooks) de \(summary.totalBooks) libros")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text("\(Int(summary.completionPercentage * 100))%")
+                        .font(.subheadline)
+                        .foregroundColor(.finishedGreen)
+                        .bold()
+                }
+            }
+            .bookCard(accent: .readItOrange)
+
             HStack(spacing: 12) {
                 StatTile(
                     value: "\(summary.finishedBooks)",
@@ -42,30 +81,22 @@ struct StatsView: View {
                 )
             }
 
-            CardSection("Libros completados") {
-                ProgressView(value: summary.completionPercentage)
-
-                HStack {
-                    Text("Completados: \(Int(summary.completionPercentage * 100))%")
-                        .font(.subheadline)
-                        .foregroundColor(.green)
-                        .bold()
-                    Spacer()
-                    Text("\(summary.finishedBooks) de \(summary.totalBooks) libros")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
+            let maxStateCount = max(1, summary.totalBooks)
+            CardSection("Libros por estado") {
+                HorizontalBarRow(label: "Leídos", count: summary.finishedBooks, maxCount: maxStateCount, color: .finishedGreen)
+                HorizontalBarRow(label: "Leyendo", count: summary.readingBooks, maxCount: maxStateCount, color: .readingBlue)
+                HorizontalBarRow(label: "Pendientes", count: summary.pendingBooks, maxCount: maxStateCount, color: .gray)
             }
 
 #if Progreso
             if config.enableProgress {
                 CardSection("Progreso de páginas") {
-                    ProgressView(value: summary.pagesCompletionPercentage)
+                    BrandProgressBar(value: summary.pagesCompletionPercentage, color: .readingBlue, height: 8)
 
                     HStack {
                         Text("\(Int(summary.pagesCompletionPercentage * 100))% leído")
                             .font(.subheadline)
-                            .foregroundColor(.blue)
+                            .foregroundColor(.readingBlue)
                             .bold()
                         Spacer()
                         Text("\(summary.totalPagesRead) de \(summary.totalPagesTracked) págs")
@@ -74,18 +105,14 @@ struct StatsView: View {
                     }
 
                     HStack(spacing: 12) {
-                        StatTile(value: "\(summary.trackedBooksCount)", label: "Libros con progreso registrado")
-                        StatTile(value: "\(Int(summary.averageBookProgress * 100))%", label: "Avance medio por libro")
+                        StatTile(value: "\(summary.trackedBooksCount)", label: "Libros con progreso", color: .readItOrange)
+                        StatTile(value: "\(Int(summary.averageBookProgress * 100))%", label: "Avance medio por libro", color: .readingBlue)
                     }
                 }
             }
 #endif
-
-            Button("Actualizar estadísticas") {
-                vm.refresh(using: provider)
-            }
         }
-        .navigationTitle("Estadísticas")
+        .appNavigationTitle("Estadísticas")
         .onAppear {
             vm.refresh(using: provider)
         }
