@@ -5,6 +5,7 @@ struct ReadItApp: App {
     /// Una sola configuración para toda la app: la comparten Libros y Ajustes.
     @State private var config: AppConfig
     @State private var selection: String? = "libros"
+    @State private var showSplash = true
 
 #if Progreso
     @State private var progressVM: ProgressViewModel
@@ -135,6 +136,17 @@ struct ReadItApp: App {
 
     var body: some Scene {
         WindowGroup("ReadIT") {
+            if showSplash {
+                SplashScreenView {
+#if os(macOS) || os(iOS)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        showSplash = false
+                    }
+#else
+                    showSplash = false
+#endif
+                }
+            } else {
 #if os(iOS)
             TabView {
                 BookListView(storageProvider: config.storageType.makeProvider())
@@ -345,6 +357,7 @@ struct ReadItApp: App {
 #endif
 
 #endif
+            }
         }
     }
 
