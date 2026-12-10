@@ -59,6 +59,8 @@ let package = Package(
             exclude: ["Assets.xcassets"],
             resources: [
                 .copy("Resources/ReadItOwl.png"),
+                .copy("Resources/ReadItOwlHalf.png"),
+                .copy("Resources/ReadItOwlClosed.png"),
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
