@@ -15,12 +15,12 @@ extension NotesViewModel {
 
         DetailSection("Notas y citas") {
             HStack(spacing: 8) {
-                TextField("Escribe una nota o cita...", text: Binding(
+                PlainTextField("Escribe una nota o cita...", text: Binding(
                     get: { vm.draftText },
                     set: { vm.draftText = $0 }
                 ))
 
-                TextField("Pág.", text: Binding(
+                PlainTextField("Pág.", text: Binding(
                     get: { vm.draftPage },
                     set: { vm.draftPage = $0 }
                 ))

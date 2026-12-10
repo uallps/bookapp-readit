@@ -39,6 +39,21 @@ extension CategoriesViewModel {
                     .foregroundColor(.secondary)
 
                 // Sin ScrollView(.horizontal): en GTK recortaba los botones.
+#if os(iOS)
+                // iPhone: que los botones pasen a otra línea en vez de partir el texto.
+                ChipFlowLayout(spacing: 8) {
+                    ForEach(available, id: \.self) { category in
+                        Button("+ \(category)") {
+                            vm.addCategory(category, to: id)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                        .buttonStyle(.plain)
+                    }
+                }
+#else
                 HStack(spacing: 8) {
                     ForEach(available, id: \.self) { category in
                         Button("+ \(category)") {
@@ -51,10 +66,11 @@ extension CategoriesViewModel {
                         .buttonStyle(.plain)
                     }
                 }
+#endif
             }
 
             HStack(spacing: 8) {
-                TextField("Nueva categoría", text: Binding(
+                PlainTextField("Nueva categoría", text: Binding(
                     get: { vm.newCategoryDraft },
                     set: { vm.newCategoryDraft = $0 }
                 ))

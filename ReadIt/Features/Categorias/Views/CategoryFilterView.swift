@@ -11,6 +11,17 @@ extension CategoriesViewModel {
         let vm = self
         // Sin ScrollView(.horizontal): en GTK recortaba «Todas» y dejaba una barra de scroll.
         // Con pocas categorías cabe de sobra en una fila.
+#if os(iOS)
+        // iPhone: en un HStack los botones se encogían y partían el texto («To-das»).
+        // Con ChipFlowLayout cada botón tiene su tamaño y pasan a otra línea si no caben.
+        ChipFlowLayout(spacing: 8) {
+            vm.categoryFilterButton("Todas", category: nil)
+
+            ForEach(categories, id: \.self) { category in
+                vm.categoryFilterButton(category, category: category)
+            }
+        }
+#else
         HStack(spacing: 8) {
             vm.categoryFilterButton("Todas", category: nil)
 
@@ -18,6 +29,7 @@ extension CategoriesViewModel {
                 vm.categoryFilterButton(category, category: category)
             }
         }
+#endif
     }
 
     @ViewBuilder

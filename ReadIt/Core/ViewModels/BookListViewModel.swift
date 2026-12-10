@@ -41,8 +41,12 @@ final class BookListViewModel {
         books[index].state = newState
     }
 
-    func addBook() {
-        books.append(Book(title: "Libro de ejemplo", state: .pending))
+    /// Añade un libro vacío y devuelve su id, para abrir su detalle y rellenarlo directamente.
+    @discardableResult
+    func addBook() -> UUID {
+        let book = Book(title: "", state: .pending)
+        books.append(book)
+        return book.id
     }
 
     /// Borra un libro y avisa al registro de plugins antes y después (patrón observador).
