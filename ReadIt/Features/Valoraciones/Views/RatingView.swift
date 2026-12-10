@@ -21,7 +21,7 @@ struct RatingView: View {
                     .foregroundColor(.secondary)
             }
 
-            TextField("Escribe tu reseña personal...", text: $rating.review)
+            PlainTextField("Escribe tu reseña personal...", text: $rating.review)
 
             if rating.hasRating {
                 Button("Borrar valoración") {

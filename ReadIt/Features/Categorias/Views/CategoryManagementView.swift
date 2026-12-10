@@ -54,7 +54,7 @@ extension CategoriesViewModel {
             }
 
             HStack(spacing: 8) {
-                TextField("Nueva categoría", text: Binding(
+                PlainTextField("Nueva categoría", text: Binding(
                     get: { vm.newCategoryDraft },
                     set: { vm.newCategoryDraft = $0 }
                 ))

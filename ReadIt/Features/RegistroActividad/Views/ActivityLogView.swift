@@ -16,7 +16,7 @@ extension ActivityLogViewModel {
 
         DetailSection("Registro de actividad") {
             HStack(spacing: 8) {
-                TextField("Ej. Leídos 2 capítulos hoy", text: Binding(
+                PlainTextField("Ej. Leídos 2 capítulos hoy", text: Binding(
                     get: { vm.detailDraft },
                     set: { vm.detailDraft = $0 }
                 ))

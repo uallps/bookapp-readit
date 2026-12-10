@@ -378,6 +378,32 @@ struct ChipFlowLayout: Layout {
 }
 #endif
 
+/// Campo de texto para escribir dentro de una sección del detalle (notas, categorías, actividad,
+/// reseña). En Mac, dentro de un Form, un TextField normal pone su texto como etiqueta a la
+/// izquierda y el cuadro queda estrecho a la derecha (se escribía «al lado» y mal). Aquí el texto
+/// es solo el gris de ayuda y el cuadro ocupa todo el ancho. En los demás sistemas es un
+/// TextField normal. No guarda estado, así que en GTK no crea contenedor propio.
+struct PlainTextField: View {
+    let placeholder: String
+    let text: Binding<String>
+
+    init(_ placeholder: String, text: Binding<String>) {
+        self.placeholder = placeholder
+        self.text = text
+    }
+
+    var body: some View {
+#if os(macOS)
+        TextField(placeholder, text: text, prompt: Text(placeholder))
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.leading)
+#else
+        TextField(placeholder, text: text)
+#endif
+    }
+}
+
 /// Cifra destacada: el número grande y debajo qué es. Se ponen varias en un `HStack`.
 struct StatTile: View {
     let value: String
