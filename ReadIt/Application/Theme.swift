@@ -450,6 +450,7 @@ private struct FractionalCapsule: Shape {
 struct BrandProgressBar: View {
     let value: Double
     var color: Color = .bookAccent
+    var trackColor: Color = Color.secondary.opacity(0.16)
     var height: CGFloat = 10
 
     var body: some View {
@@ -459,7 +460,7 @@ struct BrandProgressBar: View {
 #else
         ZStack(alignment: .leading) {
             Capsule()
-                .fill(Color.secondary.opacity(0.16))
+                .fill(trackColor)
             FractionalCapsule(fraction: progress)
                 .fill(color)
         }

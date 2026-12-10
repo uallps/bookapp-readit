@@ -47,15 +47,20 @@ struct SplashScreenView: View {
                     wordmark
                     Text("Tu biblioteca personal")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(Color.white.opacity(0.90))
                 }
 
                 VStack(alignment: .center, spacing: 8) {
-                    BrandProgressBar(value: progress, color: .readItOrange, height: 7)
-                        .frame(width: 260)
+                    BrandProgressBar(
+                        value: progress,
+                        color: .white,
+                        trackColor: Color.white.opacity(0.28),
+                        height: 7
+                    )
+                    .frame(width: 260)
                     Text("Cargando tu biblioteca...")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(Color.white.opacity(0.82))
                 }
                 .padding(.top, 2)
             }
@@ -67,6 +72,10 @@ struct SplashScreenView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
 #if os(macOS)
         .frame(minWidth: 820, minHeight: 560)
+#endif
+        .background(Color.readItOrange)
+#if os(macOS) || os(iOS)
+        .ignoresSafeArea()
 #endif
         .onTapGesture {
             finish()
@@ -86,11 +95,7 @@ struct SplashScreenView: View {
 
     @ViewBuilder
     private var owlBadge: some View {
-        let size = owlSize
-        let content = owlImage(size: size)
-            .padding(14)
-            .background(Color.readItOrange.opacity(0.14))
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.25))
+        let content = owlImage(size: owlSize)
 #if os(macOS) || os(iOS)
         content
             .scaleEffect(appeared ? 1.0 : 0.92)
@@ -107,7 +112,6 @@ struct SplashScreenView: View {
             Image(filePath: path)
                 .resizable()
                 .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
         } else {
             ReadItOwlMark(size: size)
         }
@@ -115,7 +119,6 @@ struct SplashScreenView: View {
         Image(eyeState.assetName)
             .resizable()
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
 #endif
     }
 
@@ -123,13 +126,13 @@ struct SplashScreenView: View {
         HStack(alignment: .top, spacing: 0) {
             Text("Read")
                 .font(.system(size: 46, weight: .bold))
-                .foregroundColor(.readItOrange)
+                .foregroundColor(.white)
             VStack(spacing: 2) {
                 Text("IT")
                     .font(.system(size: 46, weight: .bold))
-                    .foregroundColor(.readItTerracotta)
+                    .foregroundColor(.white)
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(Color.readItTerracotta)
+                    .fill(Color.readItGold)
                     .frame(width: 44, height: 5)
             }
         }
