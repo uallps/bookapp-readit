@@ -22,7 +22,7 @@ extension RemindersViewModel {
                 Text(vm.readToday ? "Hábito diario completado" : "Recuerda leer un rato hoy")
                     .font(.subheadline)
                     .bold()
-                    .foregroundColor(vm.readToday ? .green : .primary)
+                    .optionalForegroundColor(vm.readToday ? .green : nil)
 
                 Spacer()
 

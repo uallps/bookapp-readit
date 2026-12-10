@@ -57,6 +57,9 @@ let package = Package(
             dependencies: ["SwiftUI"],
             path: "ReadIt",
             exclude: ["Assets.xcassets"],
+            resources: [
+                .copy("Resources/ReadItOwl.png"),
+            ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
                 .defaultIsolation(MainActor.self),

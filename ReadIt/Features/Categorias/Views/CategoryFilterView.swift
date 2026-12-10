@@ -32,7 +32,7 @@ extension CategoriesViewModel {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background(isSelected ? Color.bookAccent : Color.secondary.opacity(0.15))
-                .foregroundColor(isSelected ? .white : .primary)
+                .optionalForegroundColor(isSelected ? .white : nil)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

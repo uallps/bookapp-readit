@@ -2,6 +2,12 @@
 import Foundation
 import Observation
 
+struct ActivityCalendarWeek: Identifiable {
+    let id: Int
+    /// 7 posiciones (Lunes..Domingo); `nil` para huecos fuera del mes.
+    let days: [Int?]
+}
+
 @Observable
 final class ActivityLogViewModel: DataPlugin {
     let name = "Registro de actividad"
@@ -69,6 +75,96 @@ final class ActivityLogViewModel: DataPlugin {
         let calendar = Calendar.current
         let uniqueDays = Set(entries.map { calendar.startOfDay(for: $0.date) })
         return uniqueDays.count
+    }
+
+    var currentStreakDays: Int {
+        let calendar = Calendar.current
+        let activeDays = Set(entries.map { calendar.startOfDay(for: $0.date) })
+        let today = calendar.startOfDay(for: Date())
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else {
+            return activeDays.contains(today) ? 1 : 0
+        }
+
+        var cursor: Date
+        if activeDays.contains(today) {
+            cursor = today
+        } else if activeDays.contains(yesterday) {
+            cursor = yesterday
+        } else {
+            return 0
+        }
+
+        var streak = 0
+        while activeDays.contains(cursor) {
+            streak += 1
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            cursor = previous
+        }
+        return streak
+    }
+
+    func activeDaysInMonth(for referenceDate: Date = Date()) -> Set<Int> {
+        let calendar = Calendar.current
+        let target = calendar.dateComponents([.year, .month], from: referenceDate)
+        var result: Set<Int> = []
+        for entry in entries {
+            let comps = calendar.dateComponents([.year, .month, .day], from: entry.date)
+            if comps.year == target.year && comps.month == target.month, let day = comps.day {
+                result.insert(day)
+            }
+        }
+        return result
+    }
+
+    func monthTitle(for referenceDate: Date = Date()) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.dateFormat = "LLLL yyyy"
+        let raw = formatter.string(from: referenceDate)
+        guard let first = raw.first else { return raw }
+        return first.uppercased() + raw.dropFirst()
+    }
+
+    func monthWeeks(for referenceDate: Date = Date()) -> [ActivityCalendarWeek] {
+        let calendar = Calendar.current
+        let comps = calendar.dateComponents([.year, .month], from: referenceDate)
+        guard let firstOfMonth = calendar.date(from: comps),
+              let dayRange = calendar.range(of: .day, in: .month, for: firstOfMonth)
+        else { return [] }
+
+        let weekday = calendar.component(.weekday, from: firstOfMonth)
+        let leadingEmpty = (weekday + 5) % 7
+        var cells: [Int?] = Array(repeating: nil, count: leadingEmpty)
+        cells.append(contentsOf: dayRange.map { Optional($0) })
+        while cells.count % 7 != 0 {
+            cells.append(nil)
+        }
+
+        return stride(from: 0, to: cells.count, by: 7).enumerated().map { index, start in
+            ActivityCalendarWeek(id: index, days: Array(cells[start..<start + 7]))
+        }
+    }
+
+    func dayNumber(for referenceDate: Date = Date()) -> Int {
+        Calendar.current.component(.day, from: referenceDate)
+    }
+
+    func monthName(for referenceDate: Date = Date()) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.dateFormat = "LLLL"
+        return formatter.string(from: referenceDate).lowercased()
+    }
+
+    func entries(onDay day: Int, in referenceDate: Date = Date()) -> [ActivityEntry] {
+        let calendar = Calendar.current
+        let target = calendar.dateComponents([.year, .month], from: referenceDate)
+        return entries
+            .filter { entry in
+                let comps = calendar.dateComponents([.year, .month, .day], from: entry.date)
+                return comps.year == target.year && comps.month == target.month && comps.day == day
+            }
+            .sorted { $0.date > $1.date }
     }
 
     // MARK: - DataPlugin

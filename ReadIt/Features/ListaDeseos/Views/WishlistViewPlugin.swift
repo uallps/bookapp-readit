@@ -23,7 +23,7 @@ extension WishlistViewModel: ViewPlugin {
     func settingsView() -> some View {
         // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
-        Toggle("Activar lista de deseos", isOn: Binding(
+        PluginSettingToggle("Lista de deseos", isOn: Binding(
             get: { config.enableWishlist },
             set: { config.enableWishlist = $0 }
         ))
@@ -61,7 +61,7 @@ extension WishlistViewModel {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
                 .background(isSelected ? Color.bookAccent : Color.secondary.opacity(0.15))
-                .foregroundColor(isSelected ? .white : .primary)
+                .optionalForegroundColor(isSelected ? .white : nil)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)

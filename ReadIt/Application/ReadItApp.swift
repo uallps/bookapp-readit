@@ -61,80 +61,80 @@ struct ReadItApp: App {
 
 #if Progreso
         let progress = ProgressViewModel(config: config)
-        PluginRegistry.shared.register(progress)
+        PluginRegistry.shared.register(progress, category: .bookDetails)
         _progressVM = State(wrappedValue: progress)
 #endif
         // Búsqueda y orden va justo después de Progreso: su buscador sale el primero en la cabecera
         // de la lista. (Ordenar antes o después de filtrar da lo mismo: los filtros no cambian el orden.)
 #if BusquedaOrden
         let searchSort = BookSearchSortViewModel(config: config)
-        PluginRegistry.shared.register(searchSort)
+        PluginRegistry.shared.register(searchSort, category: .library)
         _searchSortVM = State(wrappedValue: searchSort)
 #endif
 #if Categorias
         let categories = CategoriesViewModel(config: config)
-        PluginRegistry.shared.register(categories)
+        PluginRegistry.shared.register(categories, category: .library)
         _categoriesVM = State(wrappedValue: categories)
 #endif
 #if Temporizador
         let timer = ReadingTimerViewModel(config: config)
-        PluginRegistry.shared.register(timer)
+        PluginRegistry.shared.register(timer, category: .habitsAndMetrics)
         _timerVM = State(wrappedValue: timer)
 #endif
 #if Notas
         let notes = NotesViewModel(config: config)
-        PluginRegistry.shared.register(notes)
+        PluginRegistry.shared.register(notes, category: .bookDetails)
         _notesVM = State(wrappedValue: notes)
 #endif
 #if Prioridades
         let priorities = PriorityViewModel(config: config)
-        PluginRegistry.shared.register(priorities)
+        PluginRegistry.shared.register(priorities, category: .library)
         _priorityVM = State(wrappedValue: priorities)
 #endif
 #if ListaDeseos
         let wishlist = WishlistViewModel(config: config)
-        PluginRegistry.shared.register(wishlist)
+        PluginRegistry.shared.register(wishlist, category: .library)
         _wishlistVM = State(wrappedValue: wishlist)
 #endif
 #if AlertasContenido
         let contentAlerts = ContentAlertsViewModel(config: config)
-        PluginRegistry.shared.register(contentAlerts)
+        PluginRegistry.shared.register(contentAlerts, category: .bookDetails)
         _contentAlertsVM = State(wrappedValue: contentAlerts)
 #endif
 #if Estadisticas
         let stats = StatsViewModel(config: config)
-        PluginRegistry.shared.register(stats)
+        PluginRegistry.shared.register(stats, category: .habitsAndMetrics)
         _statsVM = State(wrappedValue: stats)
 #endif
 #if RetoAnual
         let challenge = AnnualChallengeViewModel(config: config)
-        PluginRegistry.shared.register(challenge)
+        PluginRegistry.shared.register(challenge, category: .habitsAndMetrics)
         _challengeVM = State(wrappedValue: challenge)
 #endif
 #if RegistroActividad
         let activity = ActivityLogViewModel(config: config)
-        PluginRegistry.shared.register(activity)
+        PluginRegistry.shared.register(activity, category: .habitsAndMetrics)
         _activityVM = State(wrappedValue: activity)
 #endif
 #if Valoraciones
         let ratings = RatingsViewModel(config: config)
-        PluginRegistry.shared.register(ratings)
+        PluginRegistry.shared.register(ratings, category: .bookDetails)
         _ratingsVM = State(wrappedValue: ratings)
 #endif
 #if FechaObjetivo
         let dueDates = DueDateViewModel(config: config)
-        PluginRegistry.shared.register(dueDates)
+        PluginRegistry.shared.register(dueDates, category: .planning)
         _dueDateVM = State(wrappedValue: dueDates)
 #endif
 #if Recordatorios && FechaObjetivo
         let reminders = RemindersViewModel(config: config, dueDateVM: dueDates)
-        PluginRegistry.shared.register(reminders)
+        PluginRegistry.shared.register(reminders, category: .planning)
         _remindersVM = State(wrappedValue: reminders)
 #endif
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup("ReadIT") {
 #if os(iOS)
             TabView {
                 BookListView(storageProvider: config.storageType.makeProvider())
@@ -146,16 +146,10 @@ struct ReadItApp: App {
                         .tabItem { Label("Temporizador", systemImage: "clock") }
                 }
 #endif
-#if Estadisticas
-                if config.enableStats {
-                    StatsView()
-                        .tabItem { Label("Estadísticas", systemImage: "checklist") }
-                }
-#endif
-#if RetoAnual
-                if config.enableAnnualChallenge {
-                    AnnualChallengeView()
-                        .tabItem { Label("Reto Anual", systemImage: "star.fill") }
+#if Estadisticas || RetoAnual
+                if showInsightsTab {
+                    insightsDestinationView
+                        .tabItem { Label(insightsTabTitle, systemImage: insightsTabIcon) }
                 }
 #endif
 #if RegistroActividad
@@ -213,44 +207,68 @@ struct ReadItApp: App {
 
 #else
             NavigationSplitView {
-                List(selection: $selection) {
-                    NavigationLink(value: "libros") {
-                        sidebarLabel("Libros", systemImage: "books.vertical", value: "libros")
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    ReadItBrandHeader()
+                    Divider()
+#if os(macOS)
+                    List(selection: $selection) {
+                        NavigationLink(value: "libros") {
+                            Label("Libros", systemImage: "books.vertical")
+                        }
 #if Temporizador
-                    if config.enableTimer {
-                        NavigationLink(value: "temporizador") {
-                            sidebarLabel("Temporizador", systemImage: "clock", value: "temporizador")
+                        if config.enableTimer {
+                            NavigationLink(value: "temporizador") {
+                                Label("Temporizador", systemImage: "clock")
+                            }
                         }
-                    }
 #endif
-#if Estadisticas
-                    if config.enableStats {
-                        NavigationLink(value: "estadisticas") {
-                            sidebarLabel("Estadísticas", systemImage: "checklist", value: "estadisticas")
+#if Estadisticas || RetoAnual
+                        if showInsightsTab {
+                            NavigationLink(value: "insights") {
+                                Label(insightsTabTitle, systemImage: insightsTabIcon)
+                            }
                         }
-                    }
-#endif
-#if RetoAnual
-                    if config.enableAnnualChallenge {
-                        NavigationLink(value: "retoAnual") {
-                            sidebarLabel("Reto Anual", systemImage: "star.fill", value: "retoAnual")
-                        }
-                    }
 #endif
 #if RegistroActividad
-                    if config.enableActivityLog {
-                        NavigationLink(value: "actividad") {
-                            sidebarLabel("Actividad", systemImage: "calendar", value: "actividad")
+                        if config.enableActivityLog {
+                            NavigationLink(value: "actividad") {
+                                Label("Actividad", systemImage: "calendar")
+                            }
                         }
+#endif
+                    }
+                    .listStyle(.sidebar)
+#else
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 4) {
+                            sidebarItem("Libros", systemImage: "books.vertical", value: "libros")
+#if Temporizador
+                            if config.enableTimer {
+                                sidebarItem("Temporizador", systemImage: "clock", value: "temporizador")
+                            }
+#endif
+#if Estadisticas || RetoAnual
+                            if showInsightsTab {
+                                sidebarItem(insightsTabTitle, systemImage: insightsTabIcon, value: "insights")
+                            }
+#endif
+#if RegistroActividad
+                            if config.enableActivityLog {
+                                sidebarItem("Actividad", systemImage: "calendar", value: "actividad")
+                            }
+#endif
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
                     }
 #endif
-                    NavigationLink(value: "ajustes") {
-                        sidebarLabel("Ajustes", systemImage: "gearshape", value: "ajustes")
-                    }
+                    Divider()
+                    sidebarItem("Ajustes", systemImage: "gearshape", value: "ajustes")
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
                 }
                 // Ancho de la barra lateral: empieza en 220, nunca baja de 170 (para que se lean
-                // «Estadísticas» o «Temporizador») y se puede arrastrar hasta 320.
+                // «Reto y métricas» o «Temporizador») y se puede arrastrar hasta 320.
                 .navigationSplitViewColumnWidth(min: 170, ideal: 220, max: 320)
             } detail: {
                 switch selection {
@@ -264,21 +282,9 @@ struct ReadItApp: App {
                         Text("Activa el temporizador en Ajustes")
                     }
 #endif
-#if Estadisticas
-                case "estadisticas":
-                    if config.enableStats {
-                        StatsView()
-                    } else {
-                        Text("Activa las estadísticas en Ajustes")
-                    }
-#endif
-#if RetoAnual
-                case "retoAnual":
-                    if config.enableAnnualChallenge {
-                        AnnualChallengeView()
-                    } else {
-                        Text("Activa el reto anual en Ajustes")
-                    }
+#if Estadisticas || RetoAnual
+                case "insights":
+                    insightsDestinationView
 #endif
 #if RegistroActividad
                 case "actividad":
@@ -342,23 +348,114 @@ struct ReadItApp: App {
         }
     }
 
-    /// Opción de la barra lateral. En Mac la List ya resalta la opción elegida; en Linux y Windows
-    /// no, así que se marca a mano con fondo y color de acento para saber en qué pantalla estás.
-    @ViewBuilder
-    private func sidebarLabel(_ title: String, systemImage: String, value: String) -> some View {
-#if os(macOS)
-        Label(title, systemImage: systemImage)
+#if Estadisticas || RetoAnual
+    private var showStatsEnabled: Bool {
+#if Estadisticas
+        config.enableStats
 #else
-        let isSelected = selection == value
-        Label(title, systemImage: systemImage)
-            .foregroundColor(isSelected ? .bookAccent : .primary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(isSelected ? Color.bookAccent.opacity(0.15) : Color.clear)
-            )
+        false
 #endif
     }
+
+    private var showChallengeEnabled: Bool {
+#if RetoAnual
+        config.enableAnnualChallenge
+#else
+        false
+#endif
+    }
+
+    private var showInsightsTab: Bool {
+        showStatsEnabled || showChallengeEnabled
+    }
+
+    private var insightsTabTitle: String {
+        if showStatsEnabled && showChallengeEnabled {
+            return "Reto y métricas"
+        }
+        if showStatsEnabled {
+            return "Estadísticas"
+        }
+        return "Reto anual"
+    }
+
+    private var insightsTabIcon: String {
+        showChallengeEnabled ? "star.fill" : "checklist"
+    }
+
+    @ViewBuilder
+    private var insightsDestinationView: some View {
+#if Estadisticas && RetoAnual
+        if showStatsEnabled && showChallengeEnabled {
+            ReadingInsightsView()
+        } else if showStatsEnabled {
+            statsDestinationView
+        } else if showChallengeEnabled {
+            AnnualChallengeView()
+        } else {
+            Text("Activa las estadísticas o el reto anual en Ajustes")
+        }
+#elseif Estadisticas
+        if showStatsEnabled {
+            statsDestinationView
+        } else {
+            Text("Activa las estadísticas en Ajustes")
+        }
+#elseif RetoAnual
+        if showChallengeEnabled {
+            AnnualChallengeView()
+        } else {
+            Text("Activa el reto anual en Ajustes")
+        }
+#endif
+    }
+#endif
+
+#if Estadisticas
+    @ViewBuilder
+    private var statsDestinationView: some View {
+#if Categorias
+        StatsView {
+            CategoryStatsSection.view(
+                books: statsVM.books,
+                categoriesVM: categoriesVM,
+                isEnabled: config.enableCategories
+            )
+        }
+#else
+        StatsView()
+#endif
+    }
+#endif
+
+#if !os(iOS)
+    /// Botón de navegación de la barra lateral con el mismo formato limpio en todas las secciones.
+    @ViewBuilder
+    private func sidebarItem(_ title: String, systemImage: String, value: String) -> some View {
+        let isSelected = selection == value
+        let content = Label(title, systemImage: systemImage)
+            .optionalForegroundColor(isSelected ? .bookAccent : nil)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isSelected ? Color.bookAccent.opacity(0.14) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+#if os(Linux)
+        // En GTK un Button aunque sea .plain dibuja una línea inferior del tema;
+        // con onTapGesture queda limpio e idéntico en toda la barra lateral.
+        content.onTapGesture { selection = value }
+#elseif os(macOS)
+        Button { selection = value } label: {
+            content.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+#else
+        // En Windows se mantiene Button: el script windows-ui.ps1 pulsa «Libros» y «Ajustes» por texto.
+        Button { selection = value } label: {
+            content
+        }
+        .buttonStyle(.plain)
+#endif
+    }
+#endif
 }

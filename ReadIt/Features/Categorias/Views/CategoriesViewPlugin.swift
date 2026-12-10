@@ -18,7 +18,7 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
 
     func settingsView() -> some View {
         let config = self.config
-        Toggle("Activar categorías", isOn: Binding(
+        PluginSettingToggle("Categorías", isOn: Binding(
             get: { config.enableCategories },
             set: { config.enableCategories = $0 }
         ))

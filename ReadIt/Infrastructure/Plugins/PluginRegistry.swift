@@ -5,11 +5,13 @@ final class PluginRegistry {
     static let shared = PluginRegistry()
 
     private(set) var plugins: [FeaturePlugin] = []
+    private var pluginCategories: [ObjectIdentifier: PluginCategory] = [:]
 
     private init() {}
 
-    func register(_ plugin: FeaturePlugin) {
+    func register(_ plugin: FeaturePlugin, category: PluginCategory = .general) {
         guard !plugins.contains(where: { $0 === plugin }) else { return }
+        pluginCategories[ObjectIdentifier(plugin)] = category
         plugins.append(plugin)
         print("Plugin registrado: \(plugin.name)")
     }
@@ -51,6 +53,34 @@ final class PluginRegistry {
     func settingsViews() -> [PluginView] {
         viewPlugins.map { plugin in
             PluginView(id: plugin.name, view: AnyView(plugin.settingsView()))
+        }
+    }
+
+    /// Los ajustes de todos los plugins con su estado actual (activo o apagado).
+    func settingsItems() -> [PluginSettingItem] {
+        viewPlugins.map { plugin in
+            PluginSettingItem(
+                id: plugin.name,
+                isEnabled: plugin.isEnabled,
+                view: AnyView(plugin.settingsView())
+            )
+        }
+    }
+
+    /// Los ajustes agrupados por apartado en el orden de `PluginCategory`, conservando el orden de registro.
+    func settingsSections() -> [PluginSettingsSection] {
+        PluginCategory.allCases.compactMap { category in
+            let items = viewPlugins.compactMap { plugin -> PluginSettingItem? in
+                let assigned = pluginCategories[ObjectIdentifier(plugin)] ?? .general
+                guard assigned == category else { return nil }
+                return PluginSettingItem(
+                    id: plugin.name,
+                    isEnabled: plugin.isEnabled,
+                    view: AnyView(plugin.settingsView())
+                )
+            }
+            guard !items.isEmpty else { return nil }
+            return PluginSettingsSection(category: category, items: items)
         }
     }
 
@@ -98,4 +128,49 @@ struct PluginView: Identifiable {
     let id: String
     /// Vistas de tipos distintos guardadas con un tipo común (borrado de tipo).
     let view: AnyView
+}
+
+/// Ajuste de un plugin junto con su estado actual (activo/inactivo), para mostrar indicadores en Ajustes.
+struct PluginSettingItem: Identifiable {
+    let id: String
+    let isEnabled: Bool
+    let view: AnyView
+}
+
+/// Apartados de agrupación en la pantalla de Ajustes (sin acoplar el núcleo a plugins concretos).
+enum PluginCategory: String, CaseIterable, Identifiable {
+    case library
+    case bookDetails
+    case habitsAndMetrics
+    case planning
+    case general
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .library: return "Biblioteca y filtros"
+        case .bookDetails: return "Ficha del libro"
+        case .habitsAndMetrics: return "Hábito y métricas"
+        case .planning: return "Planificación"
+        case .general: return "Otras características"
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .library: return .readItOrange
+        case .bookDetails: return .readingBlue
+        case .habitsAndMetrics: return .finishedGreen
+        case .planning: return .readItGold
+        case .general: return .bookAccent
+        }
+    }
+}
+
+/// Bloque de ajustes correspondiente a una categoría con sus plugins.
+struct PluginSettingsSection: Identifiable {
+    let category: PluginCategory
+    let items: [PluginSettingItem]
+    var id: String { category.id }
 }

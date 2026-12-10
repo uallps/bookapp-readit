@@ -12,7 +12,7 @@ extension AnnualChallengeViewModel: ViewPlugin {
     func settingsView() -> some View {
         // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
-        Toggle("Activar reto anual", isOn: Binding(
+        PluginSettingToggle("Reto anual", isOn: Binding(
             get: { config.enableAnnualChallenge },
             set: { config.enableAnnualChallenge = $0 }
         ))

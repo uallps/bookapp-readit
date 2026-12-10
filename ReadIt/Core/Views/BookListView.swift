@@ -34,7 +34,7 @@ struct BookListView: View {
                             viewModel.addBook()
                         }
                     }
-                    .navigationTitle("Libros")
+                    .appNavigationTitle("Libros")
             }
         }
     }
@@ -109,7 +109,7 @@ struct BookListView: View {
             } label: {
                 Image(systemName: book.state == .finished ? "checkmark.circle.fill" : "circle")
                     .foregroundColor(book.state.color)
-                    .frame(width: 24, height: 24)
+                    .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(book.state == .finished ? "Marcar como pendiente" : "Marcar como terminado")

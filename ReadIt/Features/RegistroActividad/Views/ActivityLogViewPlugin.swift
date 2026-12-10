@@ -16,7 +16,7 @@ extension ActivityLogViewModel: ViewPlugin {
     func settingsView() -> some View {
         // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
-        Toggle("Activar registro de actividad", isOn: Binding(
+        PluginSettingToggle("Registro de actividad", isOn: Binding(
             get: { config.enableActivityLog },
             set: { config.enableActivityLog = $0 }
         ))

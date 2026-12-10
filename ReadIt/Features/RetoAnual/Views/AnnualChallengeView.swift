@@ -1,6 +1,7 @@
 #if RetoAnual
 import SwiftUI
 
+/// Pantalla y secciones reutilizables del reto anual de lectura (O6).
 struct AnnualChallengeView: View {
     @Environment(AppConfig.self) private var config
     @Environment(AnnualChallengeViewModel.self) private var challengeVM
@@ -10,68 +11,133 @@ struct AnnualChallengeView: View {
         let provider = config.storageType.makeProvider()
 
         CardPage("Reto anual", subtitle: "Objetivo de lectura \(vm.challenge.year)") {
-            HStack(spacing: 12) {
-                StatTile(
-                    value: "\(vm.finishedBooksCount) / \(vm.challenge.targetBooks)",
-                    label: "Libros terminados",
-                    color: vm.isGoalReached ? .green : .bookAccent
-                )
-                StatTile(
-                    value: vm.isGoalReached ? "¡Conseguido!" : "\(vm.remainingBooks)",
-                    label: vm.isGoalReached ? "Reto completado" : "Libros que te faltan",
-                    color: vm.isGoalReached ? .green : .orange
-                )
-            }
+            Self.sections(vm: vm, provider: provider)
+        }
+        .appNavigationTitle("Reto Anual")
+        .onAppear {
+            vm.refreshBooks(using: provider)
+        }
+    }
 
-            CardSection("Progreso") {
-                ProgressView(value: vm.progress)
+    @ViewBuilder
+    static func sections(
+        vm: AnnualChallengeViewModel,
+        provider: StorageProvider,
+        onRefresh: (() -> Void)? = nil
+    ) -> some View {
+        let barColor: Color = vm.isGoalReached ? .finishedGreen : .readItOrange
+
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    HStack(spacing: 28) {
+                        HeroMetric(
+                            value: "\(vm.finishedBooksCount) / \(vm.challenge.targetBooks)",
+                            label: "reto anual \(vm.challenge.year)",
+                            color: barColor
+                        )
+                        HeroMetric(
+                            value: "\(Int(vm.progress * 100))%",
+                            label: vm.isGoalReached ? "objetivo cumplido" : "progreso del reto",
+                            color: vm.isGoalReached ? .finishedGreen : .readingBlue
+                        )
+                    }
+                    Spacer()
+                    Button {
+                        vm.refreshBooks(using: provider)
+                        onRefresh?()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Actualizar progreso")
+                }
+
+                BrandProgressBar(value: vm.progress, color: barColor, height: 10)
 
                 HStack {
-                    Text("\(Int(vm.progress * 100))% completado")
-                        .font(.subheadline)
-                        .foregroundColor(vm.isGoalReached ? .green : .blue)
-                        .bold()
-                    Spacer()
                     if vm.isGoalReached {
-                        Text("Reto conseguido")
+                        Text("¡Reto anual conseguido!")
                             .font(.subheadline)
-                            .foregroundColor(.green)
+                            .foregroundColor(.finishedGreen)
                             .bold()
                     } else {
-                        Text("Te faltan \(vm.remainingBooks) libros")
+                        let word = vm.remainingBooks == 1 ? "libro" : "libros"
+                        Text("Te faltan \(vm.remainingBooks) \(word) para tu meta")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
+                    Spacer()
+                    Text("\(Int(vm.progress * 100))%")
+                        .font(.subheadline)
+                        .foregroundColor(barColor)
+                        .bold()
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .bookCard(accent: barColor)
 
             CardSection("Configurar reto") {
-                Stepper(
-                    "Meta anual: \(vm.challenge.targetBooks) libros",
-                    value: Binding(
-                        get: { vm.challenge.targetBooks },
-                        set: { vm.setTargetBooks($0) }
-                    ),
-                    in: 1...500
+                stepperRow(
+                    title: "Meta anual",
+                    valueText: "\(vm.challenge.targetBooks) libros",
+                    canDecrease: vm.challenge.targetBooks > 1,
+                    canIncrease: vm.challenge.targetBooks < 500,
+                    decreaseLabel: "Reducir meta anual",
+                    increaseLabel: "Aumentar meta anual",
+                    onDecrease: { vm.setTargetBooks(vm.challenge.targetBooks - 1) },
+                    onIncrease: { vm.setTargetBooks(vm.challenge.targetBooks + 1) }
                 )
 
-                Stepper(
-                    "Año del reto: \(vm.challenge.year)",
-                    value: Binding(
-                        get: { vm.challenge.year },
-                        set: { vm.setYear($0) }
-                    ),
-                    in: 2020...2100
+                stepperRow(
+                    title: "Año del reto",
+                    valueText: "\(vm.challenge.year)",
+                    canDecrease: vm.challenge.year > 2020,
+                    canIncrease: vm.challenge.year < 2100,
+                    decreaseLabel: "Reducir año del reto",
+                    increaseLabel: "Aumentar año del reto",
+                    onDecrease: { vm.setYear(vm.challenge.year - 1) },
+                    onIncrease: { vm.setYear(vm.challenge.year + 1) }
                 )
-            }
-
-            Button("Actualizar progreso") {
-                vm.refreshBooks(using: provider)
             }
         }
-        .navigationTitle("Reto Anual")
-        .onAppear {
-            vm.refreshBooks(using: provider)
+    }
+
+    private static func stepperRow(
+        title: String,
+        valueText: String,
+        canDecrease: Bool,
+        canIncrease: Bool,
+        decreaseLabel: String,
+        increaseLabel: String,
+        onDecrease: @escaping () -> Void,
+        onIncrease: @escaping () -> Void
+    ) -> some View {
+        HStack {
+            Text(title)
+                .font(.subheadline)
+            Spacer()
+            HStack(spacing: 12) {
+                Button(action: onDecrease) {
+                    Image(systemName: "minus.circle")
+                        .foregroundColor(canDecrease ? .readItOrange : .secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(decreaseLabel)
+
+                Text(valueText)
+                    .font(.subheadline)
+                    .bold()
+                    .frame(minWidth: 72)
+
+                Button(action: onIncrease) {
+                    Image(systemName: "plus.circle")
+                        .foregroundColor(canIncrease ? .readItOrange : .secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(increaseLabel)
+            }
         }
     }
 }

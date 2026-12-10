@@ -18,7 +18,7 @@ extension ProgressViewModel: ViewPlugin {
     func settingsView() -> some View {
         // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
-        Toggle("Activar progreso de lectura", isOn: Binding(
+        PluginSettingToggle("Progreso de lectura", isOn: Binding(
             get: { config.enableProgress },
             set: { config.enableProgress = $0 }
         ))
@@ -65,7 +65,7 @@ extension ProgressViewModel {
                 HStack {
                     Text("\(Int(percent * 100))%")
                         .font(.subheadline)
-                        .foregroundColor(.blue)
+                        .foregroundColor(.readingBlue)
                         .bold()
                     Spacer()
                     Text("\(currentPage) de \(totalPages) págs")
