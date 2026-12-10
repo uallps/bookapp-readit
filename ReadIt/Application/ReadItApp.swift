@@ -148,7 +148,7 @@ struct ReadItApp: App {
 #endif
 #if Estadisticas || RetoAnual
                 if showInsightsTab {
-                    ReadingInsightsView()
+                    insightsDestinationView
                         .tabItem { Label(insightsTabTitle, systemImage: insightsTabIcon) }
                 }
 #endif
@@ -210,6 +210,35 @@ struct ReadItApp: App {
                 VStack(alignment: .leading, spacing: 0) {
                     ReadItBrandHeader()
                     Divider()
+#if os(macOS)
+                    List(selection: $selection) {
+                        NavigationLink(value: "libros") {
+                            Label("Libros", systemImage: "books.vertical")
+                        }
+#if Temporizador
+                        if config.enableTimer {
+                            NavigationLink(value: "temporizador") {
+                                Label("Temporizador", systemImage: "clock")
+                            }
+                        }
+#endif
+#if Estadisticas || RetoAnual
+                        if showInsightsTab {
+                            NavigationLink(value: "insights") {
+                                Label(insightsTabTitle, systemImage: insightsTabIcon)
+                            }
+                        }
+#endif
+#if RegistroActividad
+                        if config.enableActivityLog {
+                            NavigationLink(value: "actividad") {
+                                Label("Actividad", systemImage: "calendar")
+                            }
+                        }
+#endif
+                    }
+                    .listStyle(.sidebar)
+#else
                     ScrollView {
                         VStack(alignment: .leading, spacing: 4) {
                             sidebarItem("Libros", systemImage: "books.vertical", value: "libros")
@@ -232,6 +261,7 @@ struct ReadItApp: App {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
                     }
+#endif
                     Divider()
                     sidebarItem("Ajustes", systemImage: "gearshape", value: "ajustes")
                         .padding(.horizontal, 10)
@@ -254,11 +284,7 @@ struct ReadItApp: App {
 #endif
 #if Estadisticas || RetoAnual
                 case "insights":
-                    if showInsightsTab {
-                        ReadingInsightsView()
-                    } else {
-                        Text("Activa las estadísticas o el reto anual en Ajustes")
-                    }
+                    insightsDestinationView
 #endif
 #if RegistroActividad
                 case "actividad":
@@ -356,8 +382,53 @@ struct ReadItApp: App {
     private var insightsTabIcon: String {
         showChallengeEnabled ? "star.fill" : "checklist"
     }
+
+    @ViewBuilder
+    private var insightsDestinationView: some View {
+#if Estadisticas && RetoAnual
+        if showStatsEnabled && showChallengeEnabled {
+            ReadingInsightsView()
+        } else if showStatsEnabled {
+            statsDestinationView
+        } else if showChallengeEnabled {
+            AnnualChallengeView()
+        } else {
+            Text("Activa las estadísticas o el reto anual en Ajustes")
+        }
+#elseif Estadisticas
+        if showStatsEnabled {
+            statsDestinationView
+        } else {
+            Text("Activa las estadísticas en Ajustes")
+        }
+#elseif RetoAnual
+        if showChallengeEnabled {
+            AnnualChallengeView()
+        } else {
+            Text("Activa el reto anual en Ajustes")
+        }
+#endif
+    }
 #endif
 
+#if Estadisticas
+    @ViewBuilder
+    private var statsDestinationView: some View {
+#if Categorias
+        StatsView {
+            CategoryStatsSection.view(
+                books: statsVM.books,
+                categoriesVM: categoriesVM,
+                isEnabled: config.enableCategories
+            )
+        }
+#else
+        StatsView()
+#endif
+    }
+#endif
+
+#if !os(iOS)
     /// Botón de navegación de la barra lateral con el mismo formato limpio en todas las secciones.
     @ViewBuilder
     private func sidebarItem(_ title: String, systemImage: String, value: String) -> some View {
@@ -373,12 +444,18 @@ struct ReadItApp: App {
         // En GTK un Button aunque sea .plain dibuja una línea inferior del tema;
         // con onTapGesture queda limpio e idéntico en toda la barra lateral.
         content.onTapGesture { selection = value }
+#elseif os(macOS)
+        Button { selection = value } label: {
+            content.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
 #else
-        // En Windows y macOS se mantiene Button: el script windows-ui.ps1 pulsa «Libros» y «Ajustes» por texto.
+        // En Windows se mantiene Button: el script windows-ui.ps1 pulsa «Libros» y «Ajustes» por texto.
         Button { selection = value } label: {
             content
         }
         .buttonStyle(.plain)
 #endif
     }
+#endif
 }

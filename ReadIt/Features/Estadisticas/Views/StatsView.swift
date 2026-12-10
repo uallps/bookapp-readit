@@ -2,13 +2,19 @@
 import SwiftUI
 
 /// Panel resumen de métricas y estadísticas de la biblioteca (F5).
-struct StatsView: View {
+struct StatsView<ExtraContent: View>: View {
+    @ViewBuilder let extraContent: () -> ExtraContent
+
     @Environment(AppConfig.self) private var config
     @Environment(StatsViewModel.self) private var statsVM
 
 #if Progreso
     @Environment(ProgressViewModel.self) private var progressVM
 #endif
+
+    init(@ViewBuilder extraContent: @escaping () -> ExtraContent) {
+        self.extraContent = extraContent
+    }
 
     private var summary: ReadingStatisticsSummary {
 #if Progreso
@@ -18,51 +24,110 @@ struct StatsView: View {
 #endif
     }
 
+    private var showPagesProgress: Bool {
+#if Progreso
+        config.enableProgress
+#else
+        false
+#endif
+    }
+
     var body: some View {
         let vm = statsVM
         let provider = config.storageType.makeProvider()
+        let current = summary
+        let subtitle = current.totalBooks == 1
+            ? "1 libro en tu biblioteca"
+            : "\(current.totalBooks) libros en tu biblioteca"
 
-        CardPage("Estadísticas", subtitle: summary.totalBooks == 1 ? "1 libro en tu biblioteca" : "\(summary.totalBooks) libros en tu biblioteca") {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    HStack(spacing: 28) {
-                        HeroMetric(
-                            value: "\(summary.finishedBooks) / \(summary.totalBooks)",
-                            label: "libros leídos",
-                            color: .finishedGreen
-                        )
-                        HeroMetric(
-                            value: "\(Int(summary.completionPercentage * 100))%",
-                            label: "completados",
-                            color: .readItOrange
-                        )
-                    }
-                    Spacer()
-                    Button {
-                        vm.refresh(using: provider)
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .foregroundColor(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Actualizar estadísticas")
-                }
-
-                BrandProgressBar(value: summary.completionPercentage, color: .finishedGreen, height: 10)
-
-                HStack {
-                    Text("Completados: \(summary.finishedBooks) de \(summary.totalBooks) libros")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text("\(Int(summary.completionPercentage * 100))%")
-                        .font(.subheadline)
-                        .foregroundColor(.finishedGreen)
-                        .bold()
-                }
+        CardPage("Estadísticas", subtitle: subtitle) {
+            heroSection(current: current) {
+                vm.refresh(using: provider)
             }
-            .bookCard(accent: .readItOrange)
+            StatsDetailSections(summary: current, showPagesProgress: showPagesProgress) {
+                extraContent()
+            }
+        }
+        .appNavigationTitle("Estadísticas")
+        .onAppear {
+            vm.refresh(using: provider)
+        }
+    }
 
+    @ViewBuilder
+    private func heroSection(
+        current: ReadingStatisticsSummary,
+        onRefresh: @escaping () -> Void
+    ) -> some View {
+        let allFinished = current.totalBooks > 0 && current.finishedBooks == current.totalBooks
+        let accentColor: Color = allFinished ? .finishedGreen : .readItOrange
+        let word = current.totalBooks == 1 ? "libro" : "libros"
+
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                HStack(spacing: 28) {
+                    HeroMetric(
+                        value: "\(current.finishedBooks) / \(current.totalBooks)",
+                        label: "libros leídos",
+                        color: .finishedGreen
+                    )
+                    HeroMetric(
+                        value: "\(Int(current.completionPercentage * 100))%",
+                        label: "completados",
+                        color: .readItOrange
+                    )
+                }
+                Spacer()
+                Button(action: onRefresh) {
+                    Image(systemName: "arrow.clockwise")
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Actualizar estadísticas")
+            }
+
+            BrandProgressBar(value: current.completionPercentage, color: .finishedGreen, height: 10)
+
+            HStack {
+                Text("Completados: \(current.finishedBooks) de \(current.totalBooks) \(word)")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("\(Int(current.completionPercentage * 100))%")
+                    .font(.subheadline)
+                    .foregroundColor(.finishedGreen)
+                    .bold()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bookCard(accent: accentColor)
+    }
+}
+
+extension StatsView where ExtraContent == EmptyView {
+    init() {
+        self.extraContent = { EmptyView() }
+    }
+}
+
+/// Secciones de desglose de estadísticas sin estado reactivo para reutilizarlas en cualquier página.
+struct StatsDetailSections<ExtraContent: View>: View {
+    let summary: ReadingStatisticsSummary
+    let showPagesProgress: Bool
+    let extraContent: ExtraContent
+
+    init(
+        summary: ReadingStatisticsSummary,
+        showPagesProgress: Bool = false,
+        @ViewBuilder extraContent: () -> ExtraContent
+    ) {
+        self.summary = summary
+        self.showPagesProgress = showPagesProgress
+        self.extraContent = extraContent()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 StatTile(
                     value: "\(summary.finishedBooks)",
@@ -88,8 +153,10 @@ struct StatsView: View {
                 HorizontalBarRow(label: "Pendientes", count: summary.pendingBooks, maxCount: maxStateCount, color: .gray)
             }
 
+            extraContent
+
 #if Progreso
-            if config.enableProgress {
+            if showPagesProgress {
                 CardSection("Progreso de páginas") {
                     BrandProgressBar(value: summary.pagesCompletionPercentage, color: .readingBlue, height: 8)
 
@@ -105,17 +172,29 @@ struct StatsView: View {
                     }
 
                     HStack(spacing: 12) {
-                        StatTile(value: "\(summary.trackedBooksCount)", label: "Libros con progreso", color: .readItOrange)
-                        StatTile(value: "\(Int(summary.averageBookProgress * 100))%", label: "Avance medio por libro", color: .readingBlue)
+                        StatTile(
+                            value: "\(summary.trackedBooksCount)",
+                            label: "Libros con progreso",
+                            color: .readItOrange
+                        )
+                        StatTile(
+                            value: "\(Int(summary.averageBookProgress * 100))%",
+                            label: "Avance medio por libro",
+                            color: .readingBlue
+                        )
                     }
                 }
             }
 #endif
         }
-        .appNavigationTitle("Estadísticas")
-        .onAppear {
-            vm.refresh(using: provider)
-        }
+    }
+}
+
+extension StatsDetailSections where ExtraContent == EmptyView {
+    init(summary: ReadingStatisticsSummary, showPagesProgress: Bool = false) {
+        self.summary = summary
+        self.showPagesProgress = showPagesProgress
+        self.extraContent = EmptyView()
     }
 }
 #endif
