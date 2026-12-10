@@ -4,25 +4,28 @@ import Observation
 @Observable
 final class BookListViewModel {
     /// Cada cambio en la lista (marcar, añadir, borrar o editar en el detalle) se guarda.
-    var books: [Book] = [
-        Book(title: "El nombre del viento", author: "Patrick Rothfuss", state: .reading, priority: .high),
-        Book(title: "Dune", author: "Frank Herbert", state: .pending, priority: .medium),
-        Book(title: "1984", author: "George Orwell", state: .finished)
-    ] {
+    var books: [Book] = BookListViewModel.sampleBooks {
         didSet { save() }
+    }
+
+    private static var sampleBooks: [Book] {
+        [
+            Book(title: "El nombre del viento", author: "Patrick Rothfuss", state: .reading),
+            Book(title: "Dune", author: "Frank Herbert", state: .pending),
+            Book(title: "1984", author: "George Orwell", state: .finished)
+        ]
     }
 
     @ObservationIgnored private let storageProvider: StorageProvider
     @ObservationIgnored private var loaded = false
 
-    /// Por defecto guarda en JSON; en pruebas se le pasa un MockStorageProvider.
-    init(storageProvider: StorageProvider = JSONStorageProvider()) {
+    /// Usa el motor de persistencia configurado por traits (JSON, CoreData o Mock en memoria).
+    init(storageProvider: StorageProvider = StorageFactory.makeDefault()) {
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadBooks() }
     }
 
     /// Carga los libros guardados, solo la primera vez que se llama.
-    /// Si aún no hay fichero, se quedan los libros de ejemplo.
     func loadBooks() async {
         guard !loaded else { return }
         loaded = true
@@ -38,12 +41,20 @@ final class BookListViewModel {
         books[index].state = newState
     }
 
-    func addBook() {
-        books.append(Book(title: "Libro de ejemplo"))
+    /// Añade un libro vacío y devuelve su id, para abrir su detalle y rellenarlo directamente.
+    @discardableResult
+    func addBook() -> UUID {
+        let book = Book(title: "", state: .pending)
+        books.append(book)
+        return book.id
     }
 
+    /// Borra un libro y avisa al registro de plugins antes y después (patrón observador).
     func removeBook(id: UUID) {
+        guard let book = book(id: id) else { return }
+        PluginRegistry.shared.notifyBookWillBeDeleted(book)
         books.removeAll { $0.id == id }
+        PluginRegistry.shared.notifyBookDidDelete(id: id)
     }
 
     /// El libro con ese id, si sigue en la lista.
@@ -57,12 +68,12 @@ final class BookListViewModel {
         books[index] = book
     }
 
-    /// Guarda la lista completa. `_Concurrency.Task` es la tarea asíncrona de Swift.
+    /// Guarda la lista completa en disco.
     private func save() {
-        let books = books
+        let currentBooks = books
         _Concurrency.Task {
             do {
-                try await storageProvider.saveBooks(books: books)
+                try await storageProvider.saveBooks(books: currentBooks)
             } catch {
                 print("No se han guardado los libros: \(error)")
             }

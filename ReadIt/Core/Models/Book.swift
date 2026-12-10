@@ -11,12 +11,38 @@ enum ReadingState: String, Codable, CaseIterable {
 struct Book: Identifiable, Codable {
     var id = UUID()
     var title: String
-    var author: String? 
+    var author: String?
     var state: ReadingState = .pending
-    
-    // Feature opcional: Fecha objetivo de finalización
-    var dueDate: Date? 
-    
-    // Feature opcional: Prioridades
-    var priority: Priority? 
+
+    init(
+        id: UUID = UUID(),
+        title: String,
+        author: String? = nil,
+        state: ReadingState = .pending
+    ) {
+        self.id = id
+        self.title = title
+        self.author = author
+        self.state = state
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, author, state
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try container.decode(String.self, forKey: .title)
+        author = try container.decodeIfPresent(String.self, forKey: .author)
+        state = try container.decodeIfPresent(ReadingState.self, forKey: .state) ?? .pending
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encodeIfPresent(author, forKey: .author)
+        try container.encode(state, forKey: .state)
+    }
 }

@@ -15,8 +15,31 @@ let package = Package(
     name: "ReadIt",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Prioridades).
     // En Xcode, el mismo papel lo cumple el target «ReadIt Prioridades».
+    // O5 Persistencia no es un trait: es obligatoria, JSON en todos los sistemas y
+    // SwiftData como alternativa (XOR) solo en Apple, elegida en Ajustes (ver StorageType).
     traits: [
         .trait(name: "Prioridades", description: "Característica opcional: prioridad del libro"),
+        .trait(name: "Progreso", description: "Característica opcional F1: Progreso de lectura"),
+        .trait(name: "Temporizador", description: "Característica opcional O4: Temporizador de lectura en vivo"),
+        .trait(name: "Notas", description: "Característica opcional F2: Notas y citas"),
+        .trait(name: "Categorias", description: "Característica opcional F3: Categorías"),
+        .trait(name: "AlertasContenido", description: "Característica opcional O8: Alertas de contenido sensible"),
+        .trait(name: "ListaDeseos", description: "Característica opcional: Lista de deseos"),
+        .trait(name: "BusquedaOrden", description: "Característica opcional O10: Búsqueda y ordenación"),
+        .trait(name: "Valoraciones", description: "Característica opcional F4: Valoraciones y reseñas"),
+        .trait(name: "FechaObjetivo", description: "Característica opcional O2: Fecha objetivo de lectura"),
+        .trait(name: "Recordatorios", description: "Característica opcional O3: Recordatorios y avisos de vencimiento (requiere FechaObjetivo)", enabledTraits: ["FechaObjetivo"]),
+        .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (requiere Progreso)", enabledTraits: ["Progreso"]),
+        .trait(name: "RetoAnual", description: "Característica opcional O6: Reto anual de lectura"),
+        .trait(name: "RegistroActividad", description: "Característica opcional O9: Registro de actividad de lectura"),
+        // Un producto es una selección de características (tabla de productos en el README).
+        // Base: ningún trait. En Xcode, cada producto es un target con las mismas condiciones.
+        .trait(name: "Comun", description: "Producto Común: las cinco características comunes (F1-F5)",
+               enabledTraits: ["Progreso", "Notas", "Categorias", "Valoraciones", "Estadisticas"]),
+        .trait(name: "Premium", description: "Producto Premium: todas las características (las cinco comunes y las nueve originales opcionales)",
+               enabledTraits: ["Progreso", "Notas", "Categorias", "Valoraciones", "Estadisticas",
+                               "Prioridades", "FechaObjetivo", "Recordatorios", "Temporizador", "RetoAnual",
+                               "ListaDeseos", "AlertasContenido", "RegistroActividad", "BusquedaOrden"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
@@ -34,6 +57,11 @@ let package = Package(
             dependencies: ["SwiftUI"],
             path: "ReadIt",
             exclude: ["Assets.xcassets"],
+            resources: [
+                .copy("Resources/ReadItOwl.png"),
+                .copy("Resources/ReadItOwlHalf.png"),
+                .copy("Resources/ReadItOwlClosed.png"),
+            ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
                 .defaultIsolation(MainActor.self),

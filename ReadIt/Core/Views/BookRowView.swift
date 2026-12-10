@@ -1,61 +1,48 @@
 import SwiftUI
 
-/// Fila de un libro. No conoce el ViewModel: recibe los flags y los datos.
+/// Fila de un libro: título y autor, debajo los chips que aporten los plugins,
+/// y a la derecha el estado de lectura.
 struct BookRowView: View {
     let book: Book
-    let showDueDates: Bool
-    let showPriorities: Bool
 
     var body: some View {
-        HStack {
-            // Columna izquierda: Información del libro
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(book.title)
+                Text(book.title.isEmpty ? "Sin título" : book.title)
                     .font(.headline)
-                
-                // Mostrar el autor si existe (obligatorio del Core)
-                if let author = book.author {
+                    .lineLimit(1)
+
+                if let author = book.author, !author.isEmpty {
                     Text(author)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
-                
-                // Feature opcional: Fechas (si la mantenéis de TaskApp)
-                if showDueDates, let dueDate = book.dueDate {
-                    Text("Vence: \(dueDate.formatted(date: .abbreviated, time: .shortened))")
-                        .bookCaption()
+
+                // Punto de extensión: lo que aporta cada plugin activo (progreso, prioridad, fecha…),
+                // en una línea de chips y en orden de registro.
+                // Sin lineLimit: en GTK los chips se quedaban en «…» aunque hubiera sitio.
+#if os(iOS)
+                // iPhone: los chips saltan de línea si no caben.
+                ChipFlowLayout(spacing: 6) {
+                    ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                        pluginView.view
+                    }
                 }
-                
-#if Prioridades
-                // Feature opcional: Prioridades (variabilidad en compilación)
-                if showPriorities, let priority = book.priority {
-                    Text("Prioridad: \(priority.rawValue)")
-                        .bookCaption(color: priority.color) 
+#else
+                HStack(spacing: 6) {
+                    ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                        pluginView.view
+                    }
                 }
 #endif
             }
-            
+
             Spacer()
-            
-            // Columna derecha: Píldora de estado de lectura (Prototipo ReadIT)
-            Text(book.state.rawValue)
-                .font(.caption)
-                .bold()
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(colorForState(book.state))
-                .foregroundColor(.white)
-                .clipShape(Capsule())
-        }
-        .padding(.vertical, 2)
-    }
-    
-    /// Asigna colores representativos a cada estado, como en vuestro PDF.
-    private func colorForState(_ state: ReadingState) -> Color {
-        switch state {
-        case .pending: return .gray
-        case .reading: return .blue
-        case .finished: return .green
+
+            // Estado de lectura, centrado verticalmente.
+            Text(book.state.label)
+                .bookBadge(book.state.color)
         }
     }
 }
