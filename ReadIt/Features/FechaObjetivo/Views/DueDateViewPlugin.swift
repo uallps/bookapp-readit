@@ -1,4 +1,5 @@
 #if FechaObjetivo
+import Foundation
 import SwiftUI
 
 extension DueDateViewModel: ViewPlugin {
@@ -37,5 +38,15 @@ struct DueDateRowView: View {
                 .bookChip(.orange)
         }
     }
+}
+
+#Preview("Con fecha") {
+    DueDateRowView(dueDate: Date(timeIntervalSinceNow: 3 * 86_400))
+        .padding()
+}
+
+#Preview("Sin fecha") {
+    DueDateRowView(dueDate: nil)
+        .padding()
 }
 #endif

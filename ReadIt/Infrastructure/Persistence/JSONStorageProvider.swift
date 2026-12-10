@@ -4,8 +4,13 @@ import Foundation
 final class JSONStorageProvider: StorageProvider {
     private let fileURL: URL
 
-    init(filename: String = "books.json") {
-        fileURL = AppDataDirectory.fileURL(filename)
+    /// Sin carpeta, usa `AppDataDirectory`. Las pruebas pasan una carpeta temporal para no tocar datos reales.
+    init(filename: String = "books.json", directory: URL? = nil) {
+        if let directory {
+            fileURL = directory.appendingPathComponent(filename)
+        } else {
+            fileURL = AppDataDirectory.fileURL(filename)
+        }
     }
 
     func loadBooks() async throws -> [Book] {

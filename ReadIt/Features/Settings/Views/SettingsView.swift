@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 
 struct SettingsView: View {
@@ -92,4 +93,9 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .bookCard(accent: item.isEnabled ? accent : Color.secondary.opacity(0.35))
     }
+}
+
+#Preview("Ajustes") {
+    SettingsView()
+        .environment(AppConfig(defaults: UserDefaults(suiteName: "ReadItPreview")!))
 }

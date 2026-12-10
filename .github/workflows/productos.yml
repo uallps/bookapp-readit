@@ -21,6 +21,23 @@ jobs:
         producto: [Base, Comun, Premium]
     steps:
       - uses: actions/checkout@v4
+      - name: Pruebas
+        run: |
+          # Las pruebas están en el esquema ReadIt. Para probar cada producto se compilan
+          # con sus mismas condiciones (SWIFT_ACTIVE_COMPILATION_CONDITIONS).
+          case "${{ matrix.producto }}" in
+            Base)
+              CONDICIONES="" ;;
+            Comun)
+              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas" ;;
+            Premium)
+              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas Prioridades FechaObjetivo Recordatorios Temporizador RetoAnual ListaDeseos AlertasContenido RegistroActividad BusquedaOrden" ;;
+          esac
+          xcodebuild test -project ReadIt.xcodeproj \
+            -scheme ReadIt -destination 'platform=macOS' \
+            -derivedDataPath build-pruebas \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG $CONDICIONES" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar
         run: |
           # El esquema de Xcode se llama como el producto («ReadIt Premium»).
@@ -75,6 +92,13 @@ jobs:
           path: .build
           key: linux-${{ matrix.producto }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: linux-${{ matrix.producto }}-
+      - name: Pruebas
+        run: |
+          TRAITS=""
+          if [ "${{ matrix.producto }}" != Base ]; then
+            TRAITS="--traits ${{ matrix.producto }}"
+          fi
+          swift test $TRAITS
       - name: Compilar
         run: |
           TRAITS=""
@@ -133,6 +157,14 @@ jobs:
           path: .build
           key: windows-${{ matrix.producto }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: windows-${{ matrix.producto }}-
+      - name: Pruebas
+        run: |
+          $traits = @()
+          if ("${{ matrix.producto }}" -ne "Base") {
+            $traits = @("--traits", "${{ matrix.producto }}")
+          }
+          swift test @traits
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar
         run: |
           $traits = @()
@@ -169,6 +201,42 @@ jobs:
           name: captura-${{ matrix.producto }}-Windows
           path: captura-${{ matrix.producto }}-Windows.png
           if-no-files-found: error    # si falta el fichero, el job falla
+
+  # ---------- Pull request: comentario con los enlaces a los paquetes ----------
+  comentario:
+    needs: [macos, linux, windows]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Preparar el mensaje
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          icono() { [ "$1" = success ] && echo "✅" || echo "❌"; }
+          {
+            echo "### Paquetes de este pull request"
+            echo
+            echo "Pruebas y compilación: macOS $(icono ${{ needs.macos.result }}) · Linux $(icono ${{ needs.linux.result }}) · Windows $(icono ${{ needs.windows.result }})"
+            echo
+            echo "| Paquete | Descarga |"
+            echo "|---|---|"
+            gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '.artifacts[] | select(.name | startswith("ReadIt-")) | .name + " " + (.id | tostring)' |
+              sort | while read -r nombre id; do
+                echo "| $nombre | [descargar]($RUN/artifacts/$id) |"
+              done
+            echo
+            echo "Commit ${{ github.event.pull_request.head.sha }} · [ejecución completa]($RUN)"
+          } > comentario.md
+          cat comentario.md
+      - uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: paquetes
+          path: comentario.md
 
   # ---------- Release: solo al empujar una etiqueta v* ----------
   release:

@@ -17,11 +17,19 @@ final class BookListViewModel {
     }
 
     @ObservationIgnored private let storageProvider: StorageProvider
+    @ObservationIgnored private let registry: PluginRegistry
     @ObservationIgnored private var loaded = false
 
-    /// Usa el motor de persistencia configurado por traits (JSON, CoreData o Mock en memoria).
-    init(storageProvider: StorageProvider = StorageFactory.makeDefault()) {
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo con `await viewModel.lastSave?.value`.
+    @ObservationIgnored private(set) var lastSave: _Concurrency.Task<Void, Never>?
+
+    /// Usa el motor de persistencia configurado por traits (JSON, SwiftData o Mock en memoria).
+    init(
+        storageProvider: StorageProvider = StorageFactory.makeDefault(),
+        registry: PluginRegistry = .shared
+    ) {
         self.storageProvider = storageProvider
+        self.registry = registry
         _Concurrency.Task { await loadBooks() }
     }
 
@@ -52,9 +60,9 @@ final class BookListViewModel {
     /// Borra un libro y avisa al registro de plugins antes y después (patrón observador).
     func removeBook(id: UUID) {
         guard let book = book(id: id) else { return }
-        PluginRegistry.shared.notifyBookWillBeDeleted(book)
+        registry.notifyBookWillBeDeleted(book)
         books.removeAll { $0.id == id }
-        PluginRegistry.shared.notifyBookDidDelete(id: id)
+        registry.notifyBookDidDelete(id: id)
     }
 
     /// El libro con ese id, si sigue en la lista.
@@ -71,7 +79,7 @@ final class BookListViewModel {
     /// Guarda la lista completa en disco.
     private func save() {
         let currentBooks = books
-        _Concurrency.Task {
+        lastSave = _Concurrency.Task {
             do {
                 try await storageProvider.saveBooks(books: currentBooks)
             } catch {

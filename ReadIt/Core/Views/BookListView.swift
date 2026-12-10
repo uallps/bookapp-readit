@@ -157,3 +157,11 @@ struct BookListView: View {
         )
     }
 }
+
+#Preview("Con libros") {
+    BookListView(storageProvider: MockStorageProvider())
+}
+
+#Preview("Vacía") {
+    BookListView(storageProvider: MockStorageProvider(books: []))
+}

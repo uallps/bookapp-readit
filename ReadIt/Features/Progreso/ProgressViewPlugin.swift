@@ -1,4 +1,5 @@
 #if Progreso
+import Foundation
 import SwiftUI
 
 // MARK: - ViewPlugin: las vistas que aporta el plugin de Progreso (Sesión 8)
@@ -119,5 +120,15 @@ extension ProgressViewModel {
         }
     }
 #endif
+}
+
+#Preview("En progreso") {
+    ProgressRowView(progress: BookProgress(bookId: UUID(), currentPage: 120, totalPages: 300))
+        .padding()
+}
+
+#Preview("Completado") {
+    ProgressRowView(progress: BookProgress(bookId: UUID(), currentPage: 300, totalPages: 300))
+        .padding()
 }
 #endif
