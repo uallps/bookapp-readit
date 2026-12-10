@@ -34,4 +34,14 @@ struct RatingView: View {
         .padding(.vertical, 4)
     }
 }
+
+#Preview("Sin valorar") {
+    RatingView(rating: .constant(BookRating()))
+        .padding()
+}
+
+#Preview("Con reseña") {
+    RatingView(rating: .constant(BookRating(stars: 5, review: "Imprescindible")))
+        .padding()
+}
 #endif

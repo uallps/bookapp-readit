@@ -1,4 +1,5 @@
 #if RetoAnual
+import Foundation
 import SwiftUI
 
 /// Pantalla y secciones reutilizables del reto anual de lectura (O6).
@@ -140,5 +141,12 @@ struct AnnualChallengeView: View {
             }
         }
     }
+}
+
+#Preview("Reto anual") {
+    let config = AppConfig(defaults: UserDefaults(suiteName: "ReadItPreview")!)
+    AnnualChallengeView()
+        .environment(config)
+        .environment(AnnualChallengeViewModel(config: config))
 }
 #endif

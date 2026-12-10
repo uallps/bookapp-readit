@@ -11,6 +11,15 @@ let backend: Target.Dependency = .product(name: "BackendWin32", package: "SwiftO
 let backend: Target.Dependency? = nil
 #endif
 
+/// Mismos ajustes de Swift para la app y para el target de pruebas.
+let swiftSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v5),
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
+
 let package = Package(
     name: "ReadIt",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Prioridades).
@@ -62,13 +71,14 @@ let package = Package(
                 .copy("Resources/ReadItOwlHalf.png"),
                 .copy("Resources/ReadItOwlClosed.png"),
             ],
-            swiftSettings: [
-                .swiftLanguageMode(.v5),
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ]
+            swiftSettings: swiftSettings
+        ),
+        // Pruebas automáticas (Swift Testing): `swift test` o `swift test --traits Premium`.
+        .testTarget(
+            name: "ReadItTests",
+            dependencies: ["ReadIt", "SwiftUI"],
+            path: "ReadItTests",
+            swiftSettings: swiftSettings
         ),
     ]
 )

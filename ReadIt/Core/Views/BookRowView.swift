@@ -46,3 +46,18 @@ struct BookRowView: View {
         }
     }
 }
+
+#Preview("Pendiente") {
+    BookRowView(book: Book(title: "Dune", author: "Frank Herbert", state: .pending))
+        .padding()
+}
+
+#Preview("Leyendo") {
+    BookRowView(book: Book(title: "El nombre del viento", author: "Patrick Rothfuss", state: .reading))
+        .padding()
+}
+
+#Preview("Leído") {
+    BookRowView(book: Book(title: "1984", author: "George Orwell", state: .finished))
+        .padding()
+}

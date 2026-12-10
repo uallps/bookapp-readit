@@ -1,4 +1,5 @@
 #if Temporizador
+import Foundation
 import SwiftUI
 
 struct ReadingTimerView: View {
@@ -72,5 +73,12 @@ struct ReadingTimerView: View {
             .background(background)
             .clipShape(RoundedRectangle(cornerRadius: 8))
     }
+}
+
+#Preview("Temporizador") {
+    let defaults = UserDefaults(suiteName: "ReadItPreview")!
+    let config = AppConfig(defaults: defaults)
+    ReadingTimerView()
+        .environment(ReadingTimerViewModel(config: config, defaults: defaults))
 }
 #endif

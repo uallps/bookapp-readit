@@ -1,4 +1,5 @@
 #if Estadisticas
+import Foundation
 import SwiftUI
 
 /// Panel resumen de métricas y estadísticas de la biblioteca (F5).
@@ -196,5 +197,20 @@ extension StatsDetailSections where ExtraContent == EmptyView {
         self.showPagesProgress = showPagesProgress
         self.extraContent = EmptyView()
     }
+}
+
+#Preview("Estadísticas") {
+    let config = AppConfig(defaults: UserDefaults(suiteName: "ReadItPreview")!)
+    let statsVM = StatsViewModel(config: config)
+#if Progreso
+    StatsView()
+        .environment(config)
+        .environment(statsVM)
+        .environment(ProgressViewModel(config: config))
+#else
+    StatsView()
+        .environment(config)
+        .environment(statsVM)
+#endif
 }
 #endif
