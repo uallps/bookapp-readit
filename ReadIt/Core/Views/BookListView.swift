@@ -30,8 +30,9 @@ struct BookListView: View {
             } else {
                 bookListContent
                     .toolbar {
+                        // Al añadir se abre directamente su detalle, para escribir título y autor.
                         Button("Añadir libro") {
-                            viewModel.addBook()
+                            selectedBookID = viewModel.addBook()
                         }
                     }
                     .appNavigationTitle("Libros")

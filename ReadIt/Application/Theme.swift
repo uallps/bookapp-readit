@@ -272,7 +272,19 @@ struct DetailSection<Content: View>: View {
     }
 
     var body: some View {
-#if os(macOS) || os(iOS)
+#if os(iOS)
+        // iPhone: en un Form, si una fila tiene varios botones, tocar la fila los pulsa TODOS a
+        // la vez (por eso «-1 día» y «+1 día» se anulaban y no se podía añadir otra categoría).
+        // Con .borderless cada botón se pulsa por separado.
+        Group {
+            if let title {
+                Section(header: Text(title)) { content }
+            } else {
+                Section { content }
+            }
+        }
+        .buttonStyle(.borderless)
+#elseif os(macOS)
         if let title {
             Section(header: Text(title)) { content }
         } else {
@@ -320,6 +332,51 @@ struct PluginSettingToggle: View {
 #endif
     }
 }
+
+#if os(iOS)
+/// iPhone: coloca los chips de una fila uno detrás de otro y pasa a la línea siguiente cuando
+/// no caben (en vertical, una sola línea de chips se salía de la tarjeta).
+struct ChipFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                y += rowHeight + spacing
+                x = 0
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: proposal.width ?? widest, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.maxX {
+                y += rowHeight + spacing
+                x = bounds.minX
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+#endif
 
 /// Cifra destacada: el número grande y debajo qué es. Se ponen varias en un `HStack`.
 struct StatTile: View {

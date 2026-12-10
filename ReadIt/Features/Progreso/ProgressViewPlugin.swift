@@ -73,18 +73,51 @@ extension ProgressViewModel {
                         .foregroundColor(.secondary)
                 }
 
-                Stepper("Páginas leídas: \(currentPage)", value: Binding(
+                let currentBinding = Binding(
                     get: { vm.getProgress(bookId: id)?.currentPage ?? 0 },
                     set: { vm.updateProgress(bookId: id, current: $0, total: vm.getProgress(bookId: id)?.totalPages ?? 0) }
-                ), in: 0...max(totalPages, 10000))
-
-                Stepper("Total de páginas: \(totalPages)", value: Binding(
+                )
+                let totalBinding = Binding(
                     get: { vm.getProgress(bookId: id)?.totalPages ?? 0 },
                     set: { vm.updateProgress(bookId: id, current: vm.getProgress(bookId: id)?.currentPage ?? 0, total: $0) }
-                ), in: 0...max(totalPages, 10000))
+                )
+#if os(iOS)
+                // iPhone: el Stepper solo tiene + y -; se añade un campo para escribir el número.
+                ProgressViewModel.pagesRow("Páginas leídas", value: currentBinding, range: 0...max(totalPages, 10000))
+                ProgressViewModel.pagesRow("Total de páginas", value: totalBinding, range: 0...10000)
+#else
+                // En Linux, Windows y Mac el Stepper ya trae un campo editable con el número.
+                Stepper("Páginas leídas: \(currentPage)", value: currentBinding, in: 0...max(totalPages, 10000))
+
+                Stepper("Total de páginas: \(totalPages)", value: totalBinding, in: 0...max(totalPages, 10000))
+#endif
             }
             .padding(.vertical, 5)
         }
     }
+
+#if os(iOS)
+    /// Fila de páginas en iPhone: nombre, campo numérico y botones + y -.
+    static func pagesRow(_ title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("0", text: Binding(
+                get: { String(value.wrappedValue) },
+                set: { text in
+                    let digits = text.filter(\.isNumber)
+                    let number = Int(digits) ?? 0
+                    value.wrappedValue = min(max(number, range.lowerBound), range.upperBound)
+                }
+            ))
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.trailing)
+            .textFieldStyle(.roundedBorder)
+            .frame(width: 70)
+            Stepper("", value: value, in: range)
+                .labelsHidden()
+        }
+    }
+#endif
 }
 #endif

@@ -22,11 +22,20 @@ struct BookRowView: View {
                 // Punto de extensión: lo que aporta cada plugin activo (progreso, prioridad, fecha…),
                 // en una línea de chips y en orden de registro.
                 // Sin lineLimit: en GTK los chips se quedaban en «…» aunque hubiera sitio.
+#if os(iOS)
+                // iPhone: los chips saltan de línea si no caben.
+                ChipFlowLayout(spacing: 6) {
+                    ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                        pluginView.view
+                    }
+                }
+#else
                 HStack(spacing: 6) {
                     ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
                         pluginView.view
                     }
                 }
+#endif
             }
 
             Spacer()
