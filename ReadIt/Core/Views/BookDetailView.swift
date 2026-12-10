@@ -21,19 +21,6 @@ struct BookDetailView: View {
         // En Mac, el Form por defecto va en columnas y centrado; así se ve agrupado y a todo el ancho.
         .formStyle(.grouped)
 #endif
-#elseif os(Linux)
-        // Las secciones van dentro de un ObservationBoundary: al cambiar un dato de un plugin
-        // (días de la fecha objetivo, prioridad, estrellas, contenido sensible…) GTK solo vuelve
-        // a dibujar lo de dentro, y el ScrollView de fuera conserva la posición. Sin esto, cada
-        // cambio redibujaba la pantalla entera y el scroll volvía arriba del todo.
-        ScrollView {
-            ObservationBoundary {
-                VStack(alignment: .leading, spacing: 12) {
-                    detailSections
-                }
-                .padding(16)
-            }
-        }
 #else
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -115,22 +102,3 @@ struct BookDetailView: View {
 #endif
     }
 }
-
-#if os(Linux)
-/// Linux (GTK): una vista con `@Environment` de un objeto va en su propio contenedor, que se
-/// vuelve a dibujar él solo cuando cambia algo que ha leído. Se usa para que, en el detalle, los
-/// cambios de los plugins no redibujen también el ScrollView (y no se pierda la posición).
-private struct ObservationBoundary<Content: View>: View {
-    // No se usa: su presencia es lo que hace que SwiftOpenUI cree el contenedor propio.
-    @Environment(AppConfig.self) private var config
-    let content: () -> Content
-
-    init(@ViewBuilder content: @escaping () -> Content) {
-        self.content = content
-    }
-
-    var body: some View {
-        content()
-    }
-}
-#endif
