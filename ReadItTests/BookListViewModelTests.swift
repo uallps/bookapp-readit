@@ -48,6 +48,56 @@ struct BookListViewModelTests {
         #expect(viewModel.books.last?.state == .pending)
     }
 
+    // MARK: - Título obligatorio (núcleo común: «título no vacío»)
+
+    @Test("Al salir del detalle, un libro recién añadido sin título se descarta")
+    func newBookWithoutTitleIsDiscarded() async {
+        let viewModel = await makeBookListViewModel(storage: SpyStorageProvider())
+        let id = viewModel.addBook()
+        viewModel.beginEditing(id: id)
+
+        viewModel.finishEditing(id: id)
+
+        #expect(viewModel.book(id: id) == nil)
+        #expect(viewModel.books.isEmpty)
+    }
+
+    @Test("Al salir del detalle, un libro recién añadido con título se queda, sin espacios sobrantes")
+    func newBookWithTitleIsKeptAndTrimmed() async {
+        let viewModel = await makeBookListViewModel(storage: SpyStorageProvider())
+        let id = viewModel.addBook()
+        viewModel.beginEditing(id: id)
+        var edited = viewModel.book(id: id)!
+        edited.title = "  Solaris  "
+        viewModel.updateBook(edited)
+
+        viewModel.finishEditing(id: id)
+
+        #expect(viewModel.book(id: id)?.title == "Solaris")
+    }
+
+    @Test("Al salir del detalle, un libro que ya existía y se queda sin título recupera el anterior")
+    func existingBookRecoversPreviousTitle() async {
+        let book = Book(title: "Dune", author: "Frank Herbert", state: .reading)
+        let viewModel = await makeBookListViewModel(storage: SpyStorageProvider(booksToLoad: [book]))
+        viewModel.beginEditing(id: book.id)
+        var edited = book
+        edited.title = "   "
+        viewModel.updateBook(edited)
+
+        viewModel.finishEditing(id: book.id)
+
+        #expect(viewModel.book(id: book.id)?.title == "Dune")
+    }
+
+    @Test("Al cargar, un libro guardado sin título pasa a llamarse «Sin título»")
+    func loadedBookWithoutTitleGetsDefault() async {
+        let saved = [Book(title: "", state: .pending), Book(title: "1984", state: .finished)]
+        let viewModel = await makeBookListViewModel(storage: SpyStorageProvider(booksToLoad: saved))
+
+        #expect(viewModel.books.map(\.title) == [BookListViewModel.untitledTitle, "1984"])
+    }
+
     @Test("Cambiar estado actualiza el libro al estado indicado", arguments: ReadingState.allCases)
     func updateStateChangesBookState(targetState: ReadingState) async {
         let book = Book(title: "El marciano", state: .pending)

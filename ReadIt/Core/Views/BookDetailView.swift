@@ -61,6 +61,14 @@ struct BookDetailView: View {
                 TextField("Título del libro", text: $book.title)
             }
 
+            // Núcleo común: el título no puede quedar vacío. Al volver a la lista, un libro nuevo
+            // sin título se descarta y uno que ya existía recupera su título anterior.
+            if book.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("El título no puede estar vacío")
+                    .font(.caption)
+                    .foregroundColor(.red)
+            }
+
             labeledField("Autor") {
                 TextField("Autor", text: Binding(
                     get: { book.author ?? "" },
