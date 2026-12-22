@@ -102,3 +102,15 @@ struct BookDetailView: View {
 #endif
     }
 }
+
+#Preview("Libro en lectura") {
+    NavigationStack {
+        BookDetailView(book: .constant(Book(title: "El nombre del viento", author: "Patrick Rothfuss", state: .reading)))
+    }
+}
+
+#Preview("Nuevo libro") {
+    NavigationStack {
+        BookDetailView(book: .constant(Book(title: "", state: .pending)))
+    }
+}

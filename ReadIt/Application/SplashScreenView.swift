@@ -197,3 +197,7 @@ struct SplashScreenView: View {
         onFinish()
     }
 }
+
+#Preview("Pantalla de carga") {
+    SplashScreenView(onFinish: {})
+}

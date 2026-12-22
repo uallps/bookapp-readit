@@ -377,4 +377,11 @@ struct ActivityLogView: View {
         }
     }
 }
+
+#Preview("Actividad") {
+    let config = AppConfig(defaults: UserDefaults(suiteName: "ReadItPreview")!)
+    ActivityLogView()
+        .environment(config)
+        .environment(ActivityLogViewModel(config: config))
+}
 #endif

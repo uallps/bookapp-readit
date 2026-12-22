@@ -8,7 +8,8 @@ enum ReadingState: String, Codable, CaseIterable {
 }
 
 /// Codable: el libro se puede guardar y leer en JSON.
-struct Book: Identifiable, Codable {
+/// Equatable: dos libros se pueden comparar con `==` (lo usan las pruebas).
+struct Book: Identifiable, Codable, Equatable {
     var id = UUID()
     var title: String
     var author: String?

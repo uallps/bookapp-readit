@@ -63,6 +63,31 @@ struct ReadingInsightsView: View {
         }
     }
 }
+
+#Preview("Reto y estadísticas") {
+    let config = AppConfig(defaults: UserDefaults(suiteName: "ReadItPreview")!)
+    let statsVM = StatsViewModel(config: config)
+    let challengeVM = AnnualChallengeViewModel(config: config)
+#if Progreso && Categorias
+    ReadingInsightsView()
+        .environment(config)
+        .environment(statsVM)
+        .environment(challengeVM)
+        .environment(ProgressViewModel(config: config))
+        .environment(CategoriesViewModel(config: config))
+#elseif Progreso
+    ReadingInsightsView()
+        .environment(config)
+        .environment(statsVM)
+        .environment(challengeVM)
+        .environment(ProgressViewModel(config: config))
+#else
+    ReadingInsightsView()
+        .environment(config)
+        .environment(statsVM)
+        .environment(challengeVM)
+#endif
+}
 #endif
 
 #if Estadisticas && Categorias
