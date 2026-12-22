@@ -276,9 +276,13 @@ jobs:
       - name: Avisar
         run: |
           icono() { [ "$1" = success ] && echo "✅" || { [ "$1" = skipped ] && echo "⏭️" || echo "❌"; }; }
-          # Cualquier resultado que no sea éxito u omitido cuenta como fallo (también «cancelled»,
-          # p. ej. si GitHub cancela un trabajo de macOS por tiempo de espera).
-          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = true ]; then
+          # Cualquier resultado que no sea éxito u omitido cuenta como fallo: «failure», «cancelled»
+          # y también «abandoned» (GitHub no encontró un runner de macOS libre y abandonó el trabajo).
+          FALLO=false
+          for r in ${{ needs.macos.result }} ${{ needs.linux.result }} ${{ needs.windows.result }}; do
+            case "$r" in success|skipped) ;; *) FALLO=true ;; esac
+          done
+          if [ "$FALLO" = true ]; then
             TITULO="❌ Algún producto ha fallado"; COLOR=15158332
           else
             TITULO="✅ Todos los productos compilan"; COLOR=3066993
