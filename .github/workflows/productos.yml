@@ -276,7 +276,9 @@ jobs:
       - name: Avisar
         run: |
           icono() { [ "$1" = success ] && echo "✅" || { [ "$1" = skipped ] && echo "⏭️" || echo "❌"; }; }
-          if [ "${{ contains(needs.*.result, 'failure') }}" = true ]; then
+          # Cualquier resultado que no sea éxito u omitido cuenta como fallo (también «cancelled»,
+          # p. ej. si GitHub cancela un trabajo de macOS por tiempo de espera).
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = true ]; then
             TITULO="❌ Algún producto ha fallado"; COLOR=15158332
           else
             TITULO="✅ Todos los productos compilan"; COLOR=3066993
