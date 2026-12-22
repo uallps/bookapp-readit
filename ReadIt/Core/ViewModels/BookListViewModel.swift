@@ -20,6 +20,14 @@ final class BookListViewModel {
     @ObservationIgnored private let registry: PluginRegistry
     @ObservationIgnored private var loaded = false
 
+    /// Núcleo común: «título no vacío». Libros recién añadidos que aún no se han guardado con
+    /// título, y el título que tenía cada libro al abrir su detalle (para recuperarlo).
+    @ObservationIgnored private var newBookIDs: Set<UUID> = []
+    @ObservationIgnored private var titlesBeforeEditing: [UUID: String] = [:]
+
+    /// Título que se pone a un libro guardado sin título (p. ej., de una versión anterior).
+    static let untitledTitle = "Sin título"
+
     /// El último guardado lanzado, para que las pruebas puedan esperarlo con `await viewModel.lastSave?.value`.
     @ObservationIgnored private(set) var lastSave: _Concurrency.Task<Void, Never>?
 
@@ -38,7 +46,13 @@ final class BookListViewModel {
         guard !loaded else { return }
         loaded = true
         do {
-            books = try await storageProvider.loadBooks()
+            // Ningún libro puede quedar con el título vacío, tampoco uno guardado antes.
+            books = try await storageProvider.loadBooks().map { book in
+                guard book.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return book }
+                var fixed = book
+                fixed.title = Self.untitledTitle
+                return fixed
+            }
         } catch {
             print("No se han cargado libros: \(error)")
         }
@@ -50,11 +64,42 @@ final class BookListViewModel {
     }
 
     /// Añade un libro vacío y devuelve su id, para abrir su detalle y rellenarlo directamente.
+    /// Si se sale del detalle sin escribir un título, `finishEditing` lo descarta.
     @discardableResult
     func addBook() -> UUID {
         let book = Book(title: "", state: .pending)
         books.append(book)
+        newBookIDs.insert(book.id)
         return book.id
+    }
+
+    /// Al abrir el detalle: se apunta el título actual para poder recuperarlo.
+    func beginEditing(id: UUID) {
+        titlesBeforeEditing[id] = book(id: id)?.title
+    }
+
+    /// Al salir del detalle, el título no puede quedar vacío (núcleo común):
+    /// - si es un libro recién añadido, se descarta;
+    /// - si ya existía, recupera el título que tenía al abrir el detalle.
+    /// Si tiene título, se le quitan los espacios del principio y del final.
+    func finishEditing(id: UUID) {
+        defer {
+            newBookIDs.remove(id)
+            titlesBeforeEditing[id] = nil
+        }
+        guard let index = books.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = books[index].title.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if !trimmed.isEmpty {
+            if trimmed != books[index].title {
+                books[index].title = trimmed
+            }
+        } else if newBookIDs.contains(id) {
+            removeBook(id: id)
+        } else {
+            let previous = titlesBeforeEditing[id]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            books[index].title = previous.isEmpty ? Self.untitledTitle : previous
+        }
     }
 
     /// Borra un libro y avisa al registro de plugins antes y después (patrón observador).
