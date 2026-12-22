@@ -38,7 +38,8 @@ let package = Package(
         .trait(name: "Valoraciones", description: "Característica opcional F4: Valoraciones y reseñas"),
         .trait(name: "FechaObjetivo", description: "Característica opcional O2: Fecha objetivo de lectura"),
         .trait(name: "Recordatorios", description: "Característica opcional O3: Recordatorios y avisos de vencimiento (requiere FechaObjetivo)", enabledTraits: ["FechaObjetivo"]),
-        .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (requiere Progreso)", enabledTraits: ["Progreso"]),
+        // F5 no exige F1: sin Progreso muestra el recuento por estado; con Progreso añade las páginas.
+        .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (usa Progreso si está activo)"),
         .trait(name: "RetoAnual", description: "Característica opcional O6: Reto anual de lectura"),
         .trait(name: "RegistroActividad", description: "Característica opcional O9: Registro de actividad de lectura"),
         // Un producto es una selección de características (tabla de productos en el README).
