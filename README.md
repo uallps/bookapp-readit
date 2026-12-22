@@ -12,7 +12,7 @@
 
 ![ReadIt icon](docs/ReadIt_icon.png)
 
-## Funcionalidades
+## Catálogo de funcionalidades
 
 | Tipo | Características |
 | --- | --- |
