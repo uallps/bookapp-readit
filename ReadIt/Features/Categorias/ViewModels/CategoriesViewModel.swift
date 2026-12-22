@@ -27,6 +27,8 @@ final class CategoriesViewModel: DataPlugin {
 
     @ObservationIgnored private let storageProvider: CategoryStorageProvider
     @ObservationIgnored private var loaded = false
+    /// Identificador reservado para categorías creadas desde la pantalla «Categorías» sin estar asignadas a un libro.
+    private static let catalogBookId = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
 
     init(config: AppConfig, storageProvider: CategoryStorageProvider = JSONCategoryStorageProvider()) {
         self.config = config
@@ -66,6 +68,14 @@ final class CategoriesViewModel: DataPlugin {
         else { return }
         categories.append(normalized)
         updateCategories(bookId: bookId, categories: categories)
+    }
+
+    func addCategory(_ category: String) {
+        let normalized = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty,
+              !allCategories.contains(where: { $0.caseInsensitiveCompare(normalized) == .orderedSame })
+        else { return }
+        addCategory(normalized, to: Self.catalogBookId)
     }
 
     func removeCategory(_ category: String, from bookId: UUID) {

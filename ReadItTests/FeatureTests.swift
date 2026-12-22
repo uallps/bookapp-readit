@@ -114,6 +114,25 @@ struct CategoriesFeatureTests {
         #expect(vm.allCategories == ["Épica"])
         #expect(vm.selectedCategory == nil)
     }
+
+    @Test("Añadir una categoría sin libro asociado la incluye en el catálogo y soporta renombrar y borrar")
+    func addStandaloneCategory() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let vm = CategoriesViewModel(config: config, storageProvider: SpyCategoryStorageProvider())
+        await vm.loadCategories()
+
+        vm.addCategory("  Ensayo  ")
+        vm.addCategory("ensayo")
+        #expect(vm.allCategories == ["Ensayo"])
+
+        vm.renameCategory("Ensayo", to: "Biografía")
+        #expect(vm.allCategories == ["Biografía"])
+
+        vm.deleteCategoryGlobally("Biografía")
+        #expect(vm.allCategories.isEmpty)
+    }
 }
 #endif
 
