@@ -23,6 +23,7 @@ struct ProgressFeatureTests {
 }
 #endif
 
+
 #if Notas
 @Suite("Característica F2: Notas y citas")
 struct NotesFeatureTests {
@@ -42,8 +43,59 @@ struct NotesFeatureTests {
         #expect(stored.first?.text == "No temas al miedo")
         #expect(stored.first?.page == 42)
     }
+
+    @Test("Borrar una nota elimina solo la nota seleccionada")
+    func deleteNote() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let vm = NotesViewModel(config: config, storageProvider: SpyNotesStorageProvider())
+        await vm.load()
+
+        let bookId = UUID()
+        let note1 = Note(text: "Primera nota", page: 10)
+        let note2 = Note(text: "Segunda nota", page: 20)
+
+        vm.setNotes([note1, note2], for: bookId)
+        vm.deleteNote(id: note1.id, from: bookId)
+
+        let remaining = vm.getNotes(bookId: bookId)
+
+        #expect(remaining.count == 1)
+        #expect(remaining.first?.id == note2.id)
+        #expect(remaining.first?.text == "Segunda nota")
+    }
+
+    @Test("Editar una nota modifica su texto y página")
+    func editNote() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let vm = NotesViewModel(config: config, storageProvider: SpyNotesStorageProvider())
+        await vm.load()
+
+        let bookId = UUID()
+        let note = Note(text: "Texto original", page: 10)
+
+        vm.setNotes([note], for: bookId)
+
+        vm.editNote(
+            id: note.id,
+            in: bookId,
+            text: "Texto modificado",
+            page: 25
+        )
+
+        let updated = vm.getNotes(bookId: bookId)
+
+        #expect(updated.count == 1)
+        #expect(updated.first?.id == note.id)
+        #expect(updated.first?.text == "Texto modificado")
+        #expect(updated.first?.page == 25)
+    }
 }
 #endif
+
 
 #if Categorias
 @Suite("Característica F3: Categorías")
