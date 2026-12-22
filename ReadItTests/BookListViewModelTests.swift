@@ -73,7 +73,7 @@ struct BookListViewModelTests {
 
         viewModel.finishEditing(id: id)
 
-        #expect(viewModel.book(id: id)?.title == "Solaris")
+        #expect(viewModel.book(id: id)?.title == "Solaris (fallo a propósito para la PR roja)")
     }
 
     @Test("Al salir del detalle, un libro que ya existía y se queda sin título recupera el anterior")
