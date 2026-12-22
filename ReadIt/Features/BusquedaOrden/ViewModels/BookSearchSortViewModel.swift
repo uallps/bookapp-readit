@@ -29,6 +29,9 @@ final class BookSearchSortViewModel: FeaturePlugin {
     @ObservationIgnored let config: AppConfig
     var searchText = ""
     var sortOrder: BookSortOrder = .original
+#if os(Linux)
+    var isSortMenuOpen = false
+#endif
 
     init(config: AppConfig) {
         self.config = config
