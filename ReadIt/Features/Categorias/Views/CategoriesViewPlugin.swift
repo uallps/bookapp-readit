@@ -18,11 +18,68 @@ extension CategoriesViewModel: ViewPlugin, BookListPlugin {
     }
 
     func settingsView() -> some View {
+        let vm = self
         let config = self.config
-        PluginSettingToggle("Categorías", isOn: Binding(
-            get: { config.enableCategories },
-            set: { config.enableCategories = $0 }
-        ))
+        VStack(alignment: .leading, spacing: 10) {
+            PluginSettingToggle("Categorías", isOn: Binding(
+                get: { config.enableCategories },
+                set: { config.enableCategories = $0 }
+            ))
+            if config.enableCategories {
+                vm.categorySettingsManagementSection()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func categorySettingsManagementSection() -> some View {
+        let vm = self
+        let categories = vm.allCategories
+
+        Divider()
+        Text("Gestionar categorías")
+            .font(.caption)
+            .bold()
+            .foregroundColor(.secondary)
+
+        if categories.isEmpty {
+            Text("No hay categorías creadas todavía.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        } else {
+            ForEach(categories, id: \.self) { category in
+                if vm.editingCategory == category {
+                    HStack(spacing: 8) {
+                        PlainTextField("Nuevo nombre", text: Binding(
+                            get: { vm.renameCategoryDraft },
+                            set: { vm.renameCategoryDraft = $0 }
+                        ))
+                        Button("Guardar") {
+                            let trimmed = vm.renameCategoryDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !trimmed.isEmpty else { return }
+                            vm.renameCategory(category, to: trimmed)
+                        }
+                        Button("Cancelar") {
+                            vm.renameCategoryDraft = ""
+                            vm.editingCategory = nil
+                        }
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        Text(category)
+                            .bookChip(.purple)
+                        Spacer()
+                        Button("Renombrar") {
+                            vm.renameCategoryDraft = category
+                            vm.editingCategory = category
+                        }
+                        Button("Borrar") {
+                            vm.deleteCategoryGlobally(category)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     func bookListHeaderView(books: [Book]) -> some View {
@@ -98,5 +155,13 @@ private func makePreviewCategoriesViewModel(
     Form {
         vm.bookDetailView(for: books[2])
     }
+}
+
+#Preview("Ajustes · Gestionar categorías") {
+    let books = MockStorageProvider.exampleBooks
+    let vm = makePreviewCategoriesViewModel(books: books)
+    vm.settingsView()
+        .bookCard(accent: .purple)
+        .padding()
 }
 #endif

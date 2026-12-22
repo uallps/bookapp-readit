@@ -69,6 +69,51 @@ struct CategoriesFeatureTests {
         let filtered = vm.filteredBooks([b1, b2], by: "Sci-Fi")
         #expect(filtered == [b1])
     }
+
+    @Test("Renombrar una categoría la actualiza en todos los libros, evita duplicados y actualiza el filtro")
+    func renameCategoryGlobally() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let vm = CategoriesViewModel(config: config, storageProvider: SpyCategoryStorageProvider())
+        await vm.loadCategories()
+        let b1 = Book(title: "El nombre del viento")
+        let b2 = Book(title: "Dune")
+        let b3 = Book(title: "La isla del tesoro")
+        vm.updateCategories(bookId: b1.id, categories: ["Fantasía", "Épica"])
+        vm.updateCategories(bookId: b2.id, categories: ["Fantasía", "Aventura"])
+        vm.updateCategories(bookId: b3.id, categories: ["Aventura"])
+        vm.selectedCategory = "Fantasía"
+
+        vm.renameCategory("Fantasía", to: "Aventura")
+
+        #expect(vm.categories(for: b1.id) == ["Aventura", "Épica"])
+        #expect(vm.categories(for: b2.id) == ["Aventura"])
+        #expect(vm.categories(for: b3.id) == ["Aventura"])
+        #expect(vm.selectedCategory == "Aventura")
+    }
+
+    @Test("Borrar una categoría globalmente la elimina de todos los libros y limpia el filtro")
+    func deleteCategoryGloballyRemovesFromAllBooks() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let vm = CategoriesViewModel(config: config, storageProvider: SpyCategoryStorageProvider())
+        await vm.loadCategories()
+        let b1 = Book(title: "El nombre del viento")
+        let b2 = Book(title: "Dune")
+        vm.updateCategories(bookId: b1.id, categories: ["Fantasía", "Épica"])
+        vm.updateCategories(bookId: b2.id, categories: ["Fantasía"])
+        vm.selectedCategory = "Fantasía"
+
+        vm.deleteCategoryGlobally("Fantasía")
+
+        #expect(vm.categories(for: b1.id) == ["Épica"])
+        #expect(vm.categories(for: b2.id).isEmpty)
+        #expect(vm.bookCategories[b2.id] == nil)
+        #expect(vm.allCategories == ["Épica"])
+        #expect(vm.selectedCategory == nil)
+    }
 }
 #endif
 
