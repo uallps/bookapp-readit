@@ -1,11 +1,13 @@
 
 #if BusquedaISBN
 import Foundation
-#if canImport(FoundationNetworking)
-import FoundationNetworking
-#endif
 
 final class OpenLibraryISBNService: ISBNLookupService {
+    private let client: any HTTPClient
+
+    init(client: any HTTPClient = URLSessionHTTPClient()) {
+        self.client = client
+    }
 
     func lookUp(isbn: String) async throws -> ISBNBookInfo {
         guard let cleanISBN = ISBN.normalize(isbn) else {
@@ -17,24 +19,20 @@ final class OpenLibraryISBNService: ISBNLookupService {
         }
 
         let data: Data
-        let response: URLResponse
+        let statusCode: Int
 
         do {
-            (data, response) = try await URLSession.shared.data(from: url)
+            (data, statusCode) = try await client.get(url)
         } catch {
             throw ISBNLookupError.network
         }
 
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw ISBNLookupError.invalidResponse
-        }
-
-        if httpResponse.statusCode == 404 {
+        if statusCode == 404 {
             throw ISBNLookupError.notFound
         }
 
-        guard httpResponse.statusCode == 200 else {
-            throw ISBNLookupError.badStatus(httpResponse.statusCode)
+        guard statusCode == 200 else {
+            throw ISBNLookupError.badStatus(statusCode)
         }
 
         let book: OpenLibraryBook
@@ -52,7 +50,7 @@ final class OpenLibraryISBNService: ISBNLookupService {
         var authors: [String] = []
 
         for author in book.authors ?? [] {
-            let name = try? await getAuthorName(author.key)
+            let name = await getAuthorName(author.key)
             if let name {
                 authors.append(name)
             }
@@ -73,7 +71,7 @@ final class OpenLibraryISBNService: ISBNLookupService {
         )
     }
 
-    private func getAuthorName(_ key: String) async throws -> String? {
+    private func getAuthorName(_ key: String) async -> String? {
         let authorKey = key.hasPrefix("/") ? key : "/authors/\(key)"
 
         guard let url = URL(string: "https://openlibrary.org\(authorKey).json") else {
@@ -81,10 +79,9 @@ final class OpenLibraryISBNService: ISBNLookupService {
         }
 
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
+            let (data, statusCode) = try await client.get(url)
 
-            guard let httpResponse = response as? HTTPURLResponse,
-                  httpResponse.statusCode == 200 else {
+            guard statusCode == 200 else {
                 return nil
             }
 
