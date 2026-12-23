@@ -31,7 +31,7 @@ struct ProgressRowView: View {
     let progress: BookProgress?
 
     var body: some View {
-        if let progress, progress.totalPages > 0 {
+        if let progress, progress.hasValidTotal {
             let percent = Int(progress.percentage * 100)
             HStack(spacing: 6) {
                 ProgressView(value: progress.percentage)
@@ -57,14 +57,26 @@ extension ProgressViewModel {
         let id = bookId
         let currentPage = vm.getProgress(bookId: id)?.currentPage ?? 0
         let totalPages = vm.getProgress(bookId: id)?.totalPages ?? 0
-        let percent = totalPages > 0 ? Double(currentPage) / Double(totalPages) : 0.0
+        let progress = BookProgress(bookId: id, currentPage: currentPage, totalPages: totalPages)
+        let percent = progress.percentage
 
         DetailSection("Progreso de lectura") {
             VStack(alignment: .leading, spacing: 12) {
                 ProgressView(value: percent)
 
+                // Sin un total válido no hay porcentaje: se dice qué falta.
+                if totalPages > 0 && currentPage > totalPages {
+                    Text("Las páginas leídas no pueden ser más que el total")
+                        .font(.caption)
+                        .foregroundColor(.red)
+                } else if totalPages == 0 {
+                    Text("Escribe el total de páginas para ver el porcentaje")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
                 HStack {
-                    Text("\(Int(percent * 100))%")
+                    Text(progress.hasValidTotal ? "\(Int(percent * 100))%" : "–")
                         .font(.subheadline)
                         .foregroundColor(.readingBlue)
                         .bold()
