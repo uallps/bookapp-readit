@@ -31,7 +31,7 @@ jobs:
             Comun)
               CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas" ;;
             Premium)
-              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas Prioridades FechaObjetivo Recordatorios Temporizador RetoAnual ListaDeseos AlertasContenido RegistroActividad BusquedaOrden" ;;
+              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas Prioridades FechaObjetivo Recordatorios Temporizador RetoAnual ListaDeseos AlertasContenido RegistroActividad BusquedaOrden BusquedaISBN" ;;
           esac
           xcodebuild test -project ReadIt.xcodeproj \
             -scheme ReadIt -destination 'platform=macOS' \
