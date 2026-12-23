@@ -1,3 +1,4 @@
+
 import Foundation
 import Testing
 @testable import ReadIt
@@ -6,6 +7,7 @@ import Testing
 /// al borrar un libro en la biblioteca, el plugin elimina los datos vinculados a ese libro y conserva el resto.
 @Suite("Integración: borrado en cascada por cada DataPlugin")
 struct PluginIntegrationTests {
+
 #if Progreso
     @Test("Progreso (F1): borrar un libro elimina su progreso")
     func deletingBookDeletesProgress() async {
@@ -258,6 +260,64 @@ struct PluginIntegrationTests {
         vm.removeBook(id: target.id)
         #expect(plugin.entries(for: target.id).isEmpty)
         #expect(plugin.entries(for: other.id).count == 1)
+    }
+#endif
+
+#if BusquedaISBN
+    @Test("Datos por ISBN (O11): borrar un libro elimina su información ISBN")
+    func deletingBookDeletesISBNInfo() async {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let target = Book(title: "A borrar")
+        let other = Book(title: "Se conserva")
+
+        let targetInfo = ISBNBookInfo(
+            isbn: "9780451524935",
+            title: "1984",
+            authors: ["George Orwell"],
+            pages: 328,
+            publishDate: "1949",
+            publishers: ["Secker & Warburg"],
+            coverURL: nil
+        )
+
+        let otherInfo = ISBNBookInfo(
+            isbn: "9780141439518",
+            title: "Orgullo y prejuicio",
+            authors: ["Jane Austen"],
+            pages: 432,
+            publishDate: "1813",
+            publishers: ["T. Egerton"],
+            coverURL: nil
+        )
+
+        let storage = SpyISBNStorageProvider(itemsToLoad: [
+            BookISBNInfo(bookId: target.id, info: targetInfo),
+            BookISBNInfo(bookId: other.id, info: otherInfo)
+        ])
+
+        let plugin = ISBNLookupViewModel(
+            config: config,
+            service: SpyISBNLookupService(),
+            storage: storage,
+            library: nil
+        )
+
+        await plugin.load()
+
+        let registry = PluginRegistry()
+        registry.register(plugin)
+
+        let vm = await makeBookListViewModel(
+            storage: SpyStorageProvider(booksToLoad: [target, other]),
+            registry: registry
+        )
+
+        vm.removeBook(id: target.id)
+
+        #expect(plugin.savedInfo(for: target.id) == nil)
+        #expect(plugin.savedInfo(for: other.id) == otherInfo)
     }
 #endif
 }
