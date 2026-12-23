@@ -42,12 +42,13 @@ interface BookListPlugin <<Strategy>> {
 
 class PluginRegistry <<Singleton>> {
   {static} shared
-  register(plugin)
+  register(plugin, category)
   notifyBookWillBeDeleted(book)
   notifyBookDidDelete(id)
   bookRowViews(for:) -> [PluginView]
   bookDetailViews(for:) -> [PluginView]
   settingsViews() -> [PluginView]
+  settingsSections() -> [PluginSettingsSection]
   bookListHeaderViews(books:) -> [PluginView]
   filterBooks([Book]) -> [Book]
 }
@@ -57,11 +58,28 @@ class PluginView {
   view: AnyView
 }
 
+enum PluginCategory {
+  library
+  bookDetails
+  habitsAndMetrics
+  planning
+  general
+  title: String
+}
+
+class PluginSettingsSection {
+  category: PluginCategory
+  items: [PluginSettingItem]
+}
+
 FeaturePlugin <|-- DataPlugin
 FeaturePlugin <|-- ViewPlugin
 FeaturePlugin <|-- BookListPlugin
 PluginRegistry o-- "*" FeaturePlugin
 PluginRegistry ..> PluginView
+PluginRegistry ..> PluginSettingsSection
+PluginRegistry ..> PluginCategory : apartado de cada plugin
+PluginSettingsSection --> PluginCategory
 
 ' ===== Núcleo: solo conoce el registro =====
 package "Núcleo" {
@@ -73,12 +91,21 @@ package "Núcleo" {
   class DetailSection
 }
 
+package "Composición (Application)" {
+  class ReadingInsightsView
+  class CategoryStatsSection
+  class SplashScreenView
+}
+
 ReadItApp ..> PluginRegistry : registra los plugins
 BookListView ..> PluginRegistry
 BookRowView ..> PluginRegistry
 BookDetailView ..> PluginRegistry
 BookDetailView ..> DetailSection
-SettingsView ..> PluginRegistry
+SettingsView ..> PluginRegistry : settingsSections()
+ReadItApp ..> SplashScreenView
+ReadItApp ..> ReadingInsightsView : F5 + O6
+ReadItApp ..> CategoryStatsSection : F5 + F3
 
 ' ===== Ejemplo: el plugin de Progreso =====
 class ProgressViewModel {
