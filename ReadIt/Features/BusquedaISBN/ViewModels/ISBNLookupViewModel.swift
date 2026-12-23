@@ -46,6 +46,9 @@ final class ISBNLookupViewModel: FeaturePlugin, ViewPlugin, DataPlugin {
             context: context,
             library: nil
         )
+        // Se cargan ya los datos guardados: así, al abrir un libro que ya tenía datos por ISBN,
+        // se ven sin tener que buscar otra vez.
+        _Concurrency.Task { await load() }
     }
 
     // Inicializador utilizado por las pruebas.
