@@ -51,6 +51,18 @@ jobs:
         with:
           branch: swift-6.3.3-release
           tag: 6.3.3-RELEASE
+      - name: Asegurar Swift en el PATH
+        # A veces el instalador deja Swift instalado pero «swift» no llega al PATH de los pasos
+        # siguientes («The term 'swift' is not recognized»). Buscamos dónde está y lo añadimos.
+        run: |
+          $base = Join-Path $env:USERPROFILE "AppData\Local\Programs\Swift"
+          $carpetas = Get-ChildItem $base -Recurse -Include swift.exe, swiftCore.dll -ErrorAction SilentlyContinue |
+            ForEach-Object { $_.DirectoryName } | Select-Object -Unique
+          if (-not $carpetas) { Write-Error "No se encuentra Swift en $base"; exit 1 }
+          foreach ($carpeta in $carpetas) {
+            Write-Host "Añadida al PATH: $carpeta"
+            Add-Content -Path $env:GITHUB_PATH -Value $carpeta
+          }
       - uses: actions/cache@v4
         with:
           path: .build
