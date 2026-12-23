@@ -8,8 +8,14 @@ struct BookProgress: Codable {
     var currentPage: Int
     var totalPages: Int
 
+    /// El porcentaje solo tiene sentido con un total válido: mayor que cero y no menor que la
+    /// página actual. Si no, no se muestra (la guía de la presentación lo pide así).
+    var hasValidTotal: Bool {
+        totalPages > 0 && currentPage >= 0 && currentPage <= totalPages
+    }
+
     var percentage: Double {
-        guard totalPages > 0 else { return 0 }
+        guard hasValidTotal else { return 0 }
         return Double(currentPage) / Double(totalPages)
     }
 }

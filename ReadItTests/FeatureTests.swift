@@ -20,6 +20,17 @@ struct ProgressFeatureTests {
         #expect(half.percentage == 0.5)
         #expect(full.percentage == 1.0)
     }
+
+    @Test("Sin un total válido no hay porcentaje: total 0 o más páginas leídas que el total")
+    func progressPercentageNeedsValidTotal() {
+        let bookId = UUID()
+        let noTotal = BookProgress(bookId: bookId, currentPage: 120, totalPages: 0)
+        let overTotal = BookProgress(bookId: bookId, currentPage: 662, totalPages: 331)
+
+        #expect(!noTotal.hasValidTotal)
+        #expect(!overTotal.hasValidTotal)
+        #expect(overTotal.percentage == 0)
+    }
 }
 #endif
 
