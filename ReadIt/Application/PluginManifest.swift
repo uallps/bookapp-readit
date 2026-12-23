@@ -1,3 +1,4 @@
+
 import Foundation
 
 /// El manifiesto del producto (Sesión 11): los plugins que lleva, uno por característica elegida.
@@ -9,49 +10,68 @@ import Foundation
 enum PluginManifest {
     static var plugins: [FeaturePlugin.Type] {
         var plugins: [FeaturePlugin.Type] = []
+
 #if Progreso
         plugins.append(ProgressViewModel.self)
 #endif
+
         // Búsqueda y orden va justo después de Progreso: su buscador sale el primero en la cabecera.
 #if BusquedaOrden
         plugins.append(BookSearchSortViewModel.self)
 #endif
+
+#if BusquedaISBN
+        plugins.append(ISBNLookupViewModel.self)
+#endif
+
 #if Categorias
         plugins.append(CategoriesViewModel.self)
 #endif
+
 #if Temporizador
         plugins.append(ReadingTimerViewModel.self)
 #endif
+
 #if Notas
         plugins.append(NotesViewModel.self)
 #endif
+
 #if Prioridades
         plugins.append(PriorityViewModel.self)
 #endif
+
 #if ListaDeseos
         plugins.append(WishlistViewModel.self)
 #endif
+
 #if AlertasContenido
         plugins.append(ContentAlertsViewModel.self)
 #endif
+
 #if Estadisticas
         plugins.append(StatsViewModel.self)
 #endif
+
 #if RetoAnual
         plugins.append(AnnualChallengeViewModel.self)
 #endif
+
 #if RegistroActividad
         plugins.append(ActivityLogViewModel.self)
 #endif
+
 #if Valoraciones
         plugins.append(RatingsViewModel.self)
 #endif
+
 #if FechaObjetivo
         plugins.append(DueDateViewModel.self)
 #endif
+
 #if Recordatorios && FechaObjetivo
         plugins.append(RemindersViewModel.self)
 #endif
+
         return plugins
     }
 }

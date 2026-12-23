@@ -1,3 +1,4 @@
+
 import Foundation
 import Observation
 
@@ -18,14 +19,14 @@ final class AppConfig {
     }
 
 #if Notas
-    // F2: Notas (activado por defecto bajo el flag de compilación #if Notas)
+    // F2: Notas
     var enableNotes: Bool {
         didSet { store(enableNotes, forKey: "enableNotes") }
     }
 #endif
 
 #if ListaDeseos
-    // Feature opcional: Lista de Deseos (activada por defecto bajo #if ListaDeseos)
+    // Lista de deseos
     var enableWishlist: Bool {
         didSet { store(enableWishlist, forKey: "enableWishlist") }
     }
@@ -36,11 +37,20 @@ final class AppConfig {
         didSet { store(enableCategories, forKey: "enableCategories") }
     }
 #endif
+
 #if BusquedaOrden
     var enableSearchAndSort: Bool {
         didSet { store(enableSearchAndSort, forKey: "enableSearchAndSort") }
     }
 #endif
+
+#if BusquedaISBN
+    // O11: Datos de un libro por ISBN
+    var enableISBNLookup: Bool {
+        didSet { store(enableISBNLookup, forKey: "enableISBNLookup") }
+    }
+#endif
+
 #if AlertasContenido
     var enableContentAlerts: Bool {
         didSet { store(enableContentAlerts, forKey: "enableContentAlerts") }
@@ -53,27 +63,27 @@ final class AppConfig {
     }
 
 #if Estadisticas
-    // F5: Estadísticas (activado por defecto bajo el flag de compilación #if Estadisticas)
+    // F5: Estadísticas
     var enableStats: Bool {
         didSet { store(enableStats, forKey: "enableStats") }
     }
 #endif
 
 #if RetoAnual
-    // O6: Reto anual de lectura (activado por defecto bajo #if RetoAnual)
+    // O6: Reto anual de lectura
     var enableAnnualChallenge: Bool {
         didSet { store(enableAnnualChallenge, forKey: "enableAnnualChallenge") }
     }
 #endif
 
 #if RegistroActividad
-    // O9: Registro de actividad de lectura (activado por defecto bajo #if RegistroActividad)
+    // O9: Registro de actividad de lectura
     var enableActivityLog: Bool {
         didSet { store(enableActivityLog, forKey: "enableActivityLog") }
     }
 #endif
 
-    // O4: Temporizador en vivo (desactivado por defecto)
+    // O4: Temporizador en vivo
     var enableTimer: Bool {
         didSet { store(enableTimer, forKey: "enableTimer") }
     }
@@ -85,7 +95,7 @@ final class AppConfig {
     }
 #endif
 
-    // O5: Persistencia (JSON / SwiftData)  <--- NUEVO (1)
+    // O5: Persistencia (JSON / SwiftData)
     var storageType: StorageType {
         didSet { store(storageType.rawValue, forKey: "storageType") }
     }
@@ -94,42 +104,49 @@ final class AppConfig {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+
         showDueDates = defaults.object(forKey: "showDueDates") as? Bool ?? true
         showPriorities = defaults.object(forKey: "showPriorities") as? Bool ?? true
 
-        // F1-F5 leen de UserDefaults
+        // F1: Progreso
         enableProgress = defaults.object(forKey: "enableProgress") as? Bool ?? false
-        
+
 #if Notas
-        // Se inicializa a true por defecto cuando el módulo Notas está compilado
         enableNotes = defaults.object(forKey: "enableNotes") as? Bool ?? true
 #endif
 
 #if ListaDeseos
-        // Se inicializa a true por defecto cuando el módulo ListaDeseos está compilado
         enableWishlist = defaults.object(forKey: "enableWishlist") as? Bool ?? true
 #endif
 
 #if Categorias
         enableCategories = defaults.object(forKey: "enableCategories") as? Bool ?? false
 #endif
+
 #if BusquedaOrden
         enableSearchAndSort = defaults.object(forKey: "enableSearchAndSort") as? Bool ?? true
 #endif
+
+#if BusquedaISBN
+        enableISBNLookup = defaults.object(forKey: "enableISBNLookup") as? Bool ?? true
+#endif
+
 #if AlertasContenido
         enableContentAlerts = defaults.object(forKey: "enableContentAlerts") as? Bool ?? true
 #endif
+
+        // F4: Valoraciones
         enableRatings = defaults.object(forKey: "enableRatings") as? Bool ?? false
+
 #if Estadisticas
-        // Se inicializa a true por defecto cuando el módulo Estadisticas está compilado
         enableStats = defaults.object(forKey: "enableStats") as? Bool ?? true
 #endif
+
 #if RetoAnual
-        // Se inicializa a true por defecto cuando el módulo RetoAnual está compilado
         enableAnnualChallenge = defaults.object(forKey: "enableAnnualChallenge") as? Bool ?? true
 #endif
+
 #if RegistroActividad
-        // Se inicializa a true por defecto cuando el módulo RegistroActividad está compilado
         enableActivityLog = defaults.object(forKey: "enableActivityLog") as? Bool ?? true
 #endif
 
@@ -137,15 +154,14 @@ final class AppConfig {
         enableTimer = defaults.object(forKey: "enableTimer") as? Bool ?? false
 
 #if Recordatorios
-        // Se activa por defecto cuando Recordatorios está compilado
         enableReminders = defaults.object(forKey: "enableReminders") as? Bool ?? true
 #endif
 
-        // <--- NUEVO (2)
-        storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
+        storageType = StorageType(
+            rawValue: defaults.string(forKey: "storageType") ?? ""
+        ) ?? .json
     }
 
-    // <--- CAMBIADO (3): de Bool a Any
     private func store(_ value: Any, forKey key: String) {
         defaults.set(value, forKey: key)
         defaults.synchronize()
