@@ -19,7 +19,6 @@ enum PluginManifest {
 #if BusquedaOrden
         plugins.append(BookSearchSortViewModel.self)
 #endif
-
 #if BusquedaISBN
         plugins.append(ISBNLookupViewModel.self)
 #endif
@@ -71,7 +70,6 @@ enum PluginManifest {
 #if Recordatorios && FechaObjetivo
         plugins.append(RemindersViewModel.self)
 #endif
-
         return plugins
     }
 }
