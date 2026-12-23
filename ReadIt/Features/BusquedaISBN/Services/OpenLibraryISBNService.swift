@@ -8,11 +8,7 @@ import FoundationNetworking
 final class OpenLibraryISBNService: ISBNLookupService {
 
     func lookUp(isbn: String) async throws -> ISBNBookInfo {
-        let cleanISBN = isbn
-            .replacingOccurrences(of: "-", with: "")
-            .replacingOccurrences(of: " ", with: "")
-
-        guard isValidISBN(cleanISBN) else {
+        guard let cleanISBN = ISBN.normalize(isbn) else {
             throw ISBNLookupError.invalidISBN
         }
 
@@ -97,49 +93,6 @@ final class OpenLibraryISBNService: ISBNLookupService {
         } catch {
             return nil
         }
-    }
-
-    private func isValidISBN(_ isbn: String) -> Bool {
-        let characters = Array(isbn.uppercased())
-
-        // Validación ISBN-10
-        if characters.count == 10 {
-            let values = characters.enumerated().map { index, character -> Int? in
-                if character == "X" && index == 9 {
-                    return 10
-                }
-                return character.wholeNumberValue
-            }
-
-            guard values.allSatisfy({ $0 != nil }) else {
-                return false
-            }
-
-            let sum = values.enumerated().reduce(0) {
-                $0 + $1.element! * (10 - $1.offset)
-            }
-
-            return sum % 11 == 0
-        }
-
-        // Validación ISBN-13
-        if characters.count == 13 {
-            let optionalDigits = characters.map { $0.wholeNumberValue }
-
-            guard optionalDigits.allSatisfy({ $0 != nil }) else {
-                return false
-            }
-
-            let digits = optionalDigits.compactMap { $0 }
-
-            let sum = digits.enumerated().reduce(0) {
-                $0 + $1.element * ($1.offset.isMultiple(of: 2) ? 1 : 3)
-            }
-
-            return sum % 10 == 0
-        }
-
-        return false
     }
 }
 
