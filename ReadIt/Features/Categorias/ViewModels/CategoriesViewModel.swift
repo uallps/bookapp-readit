@@ -30,6 +30,15 @@ final class CategoriesViewModel: DataPlugin {
     /// Identificador reservado para categorías creadas desde la pantalla «Categorías» sin estar asignadas a un libro.
     private static let catalogBookId = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
 
+    // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
+
+    static var category: PluginCategory { .library }
+
+    /// El registro crea el plugin a partir de su tipo: guarda sus datos donde siempre.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
+
     init(config: AppConfig, storageProvider: CategoryStorageProvider = JSONCategoryStorageProvider()) {
         self.config = config
         self.storageProvider = storageProvider

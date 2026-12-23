@@ -55,6 +55,10 @@ final class SpyDataPlugin: DataPlugin {
     let name = "Plugin Espía"
     private(set) var events: [String] = []
 
+    init() {}
+    /// Lo exige `FeaturePlugin` (Sesión 11); las pruebas lo crean con `init()`.
+    init(context: PluginContext) {}
+
     func willDeleteBook(_ book: Book) {
         events.append("antes de borrar «\(book.title)»")
     }

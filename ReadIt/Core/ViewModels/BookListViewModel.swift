@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 @Observable
-final class BookListViewModel {
+final class BookListViewModel: BookLibrary {
     /// Cada cambio en la lista (marcar, añadir, borrar o editar en el detalle) se guarda.
     var books: [Book] = BookListViewModel.sampleBooks {
         didSet { save() }
@@ -75,6 +75,10 @@ final class BookListViewModel {
 
     /// Al abrir el detalle: se apunta el título actual para poder recuperarlo.
     func beginEditing(id: UUID) {
+        // Sesión 11: los plugins del detalle (p. ej., O11 por ISBN) pueden cambiar este libro.
+        // Se pone aquí y no en `init`: SwiftUI puede crear y tirar copias de este ViewModel,
+        // y solo la que se está usando abre detalles.
+        registry.library = self
         titlesBeforeEditing[id] = book(id: id)?.title
     }
 

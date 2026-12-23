@@ -17,6 +17,52 @@ final class PluginRegistry {
         print("Plugin registrado: \(plugin.name)")
     }
 
+    // MARK: - Carga del manifiesto (Sesión 11)
+
+    /// La biblioteca de libros que pueden usar los plugins (ver `BookLibrary`). La pone la lista
+    /// de libros al abrir un detalle. `weak`: el registro no decide cuánto vive la lista.
+    weak var library: BookLibrary?
+
+    /// Crea y registra los plugins de un producto a partir de sus tipos (el manifiesto).
+    /// Antes comprueba que el producto es válido: cada plugin tiene los que requiere.
+    /// Los crea en orden: primero los requeridos, luego los que dependen de ellos.
+    func load(_ manifest: [FeaturePlugin.Type], config: AppConfig) throws {
+        // 1. Cada plugin requerido tiene que estar en el manifiesto. Se comprueba todo antes de
+        //    crear nada: si falta uno, el registro se queda como estaba.
+        for pluginType in manifest {
+            for required in pluginType.requires where !manifest.contains(where: { $0 == required }) {
+                throw PluginError.missingRequirement(plugin: "\(pluginType)", requires: "\(required)")
+            }
+        }
+
+        // 2. En cada vuelta se crea el primer plugin pendiente que ya tiene creados todos los que
+        //    requiere. Si ninguno requiere a otro, se crean en el orden del manifiesto.
+        let context = PluginContext(config: config, registry: self)
+        var pending = manifest
+        while !pending.isEmpty {
+            guard let index = pending.firstIndex(where: { $0.requires.allSatisfy(isLoaded) }) else {
+                // Quedan plugins, pero todos esperan a otro: se requieren en círculo.
+                throw PluginError.circularRequirement(plugins: pending.map { "\($0)" })
+            }
+            let pluginType = pending.remove(at: index)
+            // Un tipo repetido en el manifiesto se crea una sola vez.
+            if !isLoaded(pluginType) {
+                register(pluginType.init(context: context), category: pluginType.category)
+            }
+        }
+    }
+
+    /// Si ya hay un plugin de ese tipo.
+    private func isLoaded(_ pluginType: FeaturePlugin.Type) -> Bool {
+        plugins.contains { type(of: $0) == pluginType }
+    }
+
+    /// El plugin registrado de un tipo, si lo hay. Así un plugin llega a otro del que depende,
+    /// y la app a los ViewModels de las pantallas, sin crearlos ellos.
+    func plugin<P: FeaturePlugin>(_ type: P.Type) -> P? {
+        plugins.lazy.compactMap { $0 as? P }.first
+    }
+
     private var dataPlugins: [DataPlugin] {
         plugins.compactMap { $0 as? DataPlugin }
     }

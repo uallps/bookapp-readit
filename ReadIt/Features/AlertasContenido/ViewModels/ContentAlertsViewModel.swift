@@ -17,6 +17,15 @@ final class ContentAlertsViewModel: DataPlugin {
     @ObservationIgnored private let storageProvider: AlertStorageProvider
     @ObservationIgnored private var loaded = false
 
+    // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
+
+    static var category: PluginCategory { .bookDetails }
+
+    /// El registro crea el plugin a partir de su tipo: guarda sus datos donde siempre.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
+
     init(config: AppConfig, storageProvider: AlertStorageProvider = JSONAlertStorageProvider()) {
         self.config = config
         self.storageProvider = storageProvider

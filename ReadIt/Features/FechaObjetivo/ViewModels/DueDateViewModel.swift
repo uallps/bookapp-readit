@@ -15,6 +15,15 @@ final class DueDateViewModel: DataPlugin {
     @ObservationIgnored private var loaded = false
     @ObservationIgnored let config: AppConfig
 
+    // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
+
+    static var category: PluginCategory { .planning }
+
+    /// El registro crea el plugin a partir de su tipo: guarda sus datos donde siempre.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
+
     init(config: AppConfig, storageProvider: DueDateStorageProvider = JSONDueDateStorageProvider()) {
     self.config = config
     self.storageProvider = storageProvider

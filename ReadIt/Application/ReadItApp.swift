@@ -7,34 +7,16 @@ struct ReadItApp: App {
     @State private var selection: String? = "libros"
     @State private var showSplash = true
 
+    // Los ViewModels de las características que tienen pantalla propia en la barra lateral
+    // (o que esas pantallas leen del entorno). No los crea la app: se los pide al registro.
 #if Progreso
     @State private var progressVM: ProgressViewModel
 #endif
 #if Categorias
     @State private var categoriesVM: CategoriesViewModel
 #endif
-
 #if Temporizador
-    /// ViewModel independiente para O4, solo existe si se compila el producto con Temporizador.
     @State private var timerVM: ReadingTimerViewModel
-#endif
-
-#if Notas
-    @State private var notesVM: NotesViewModel
-#endif
-
-#if Prioridades
-    @State private var priorityVM: PriorityViewModel
-#endif
-
-#if ListaDeseos
-    @State private var wishlistVM: WishlistViewModel
-#endif
-#if AlertasContenido
-    @State private var contentAlertsVM: ContentAlertsViewModel
-#endif
-#if BusquedaOrden
-    @State private var searchSortVM: BookSearchSortViewModel
 #endif
 #if Estadisticas
     @State private var statsVM: StatsViewModel
@@ -45,93 +27,48 @@ struct ReadItApp: App {
 #if RegistroActividad
     @State private var activityVM: ActivityLogViewModel
 #endif
-#if Valoraciones
-    @State private var ratingsVM: RatingsViewModel
-#endif
-#if FechaObjetivo
-    @State private var dueDateVM: DueDateViewModel
-#endif
-#if Recordatorios && FechaObjetivo
-    @State private var remindersVM: RemindersViewModel
-#endif
 
     init() {
-        // La configuración se crea aquí: los plugins de vista la necesitan al crearse.
+        // La configuración se crea aquí: los plugins la reciben al crearse, en su contexto.
         let config = AppConfig()
         _config = State(wrappedValue: config)
 
+        // Sesión 11: la app no crea ni registra plugins. Le pasa al registro el manifiesto del
+        // producto y el registro los crea en orden. Un producto mal configurado (un plugin sin
+        // los que requiere) no arranca: es un error nuestro, y cuanto antes se vea, mejor.
+        do {
+            try PluginRegistry.shared.load(PluginManifest.plugins, config: config)
+        } catch {
+            fatalError("Producto no válido: \(error)")
+        }
+
 #if Progreso
-        let progress = ProgressViewModel(config: config)
-        PluginRegistry.shared.register(progress, category: .bookDetails)
-        _progressVM = State(wrappedValue: progress)
-#endif
-        // Búsqueda y orden va justo después de Progreso: su buscador sale el primero en la cabecera
-        // de la lista. (Ordenar antes o después de filtrar da lo mismo: los filtros no cambian el orden.)
-#if BusquedaOrden
-        let searchSort = BookSearchSortViewModel(config: config)
-        PluginRegistry.shared.register(searchSort, category: .library)
-        _searchSortVM = State(wrappedValue: searchSort)
+        _progressVM = State(wrappedValue: Self.loadedPlugin(ProgressViewModel.self))
 #endif
 #if Categorias
-        let categories = CategoriesViewModel(config: config)
-        PluginRegistry.shared.register(categories, category: .library)
-        _categoriesVM = State(wrappedValue: categories)
+        _categoriesVM = State(wrappedValue: Self.loadedPlugin(CategoriesViewModel.self))
 #endif
 #if Temporizador
-        let timer = ReadingTimerViewModel(config: config)
-        PluginRegistry.shared.register(timer, category: .habitsAndMetrics)
-        _timerVM = State(wrappedValue: timer)
-#endif
-#if Notas
-        let notes = NotesViewModel(config: config)
-        PluginRegistry.shared.register(notes, category: .bookDetails)
-        _notesVM = State(wrappedValue: notes)
-#endif
-#if Prioridades
-        let priorities = PriorityViewModel(config: config)
-        PluginRegistry.shared.register(priorities, category: .library)
-        _priorityVM = State(wrappedValue: priorities)
-#endif
-#if ListaDeseos
-        let wishlist = WishlistViewModel(config: config)
-        PluginRegistry.shared.register(wishlist, category: .library)
-        _wishlistVM = State(wrappedValue: wishlist)
-#endif
-#if AlertasContenido
-        let contentAlerts = ContentAlertsViewModel(config: config)
-        PluginRegistry.shared.register(contentAlerts, category: .bookDetails)
-        _contentAlertsVM = State(wrappedValue: contentAlerts)
+        _timerVM = State(wrappedValue: Self.loadedPlugin(ReadingTimerViewModel.self))
 #endif
 #if Estadisticas
-        let stats = StatsViewModel(config: config)
-        PluginRegistry.shared.register(stats, category: .habitsAndMetrics)
-        _statsVM = State(wrappedValue: stats)
+        _statsVM = State(wrappedValue: Self.loadedPlugin(StatsViewModel.self))
 #endif
 #if RetoAnual
-        let challenge = AnnualChallengeViewModel(config: config)
-        PluginRegistry.shared.register(challenge, category: .habitsAndMetrics)
-        _challengeVM = State(wrappedValue: challenge)
+        _challengeVM = State(wrappedValue: Self.loadedPlugin(AnnualChallengeViewModel.self))
 #endif
 #if RegistroActividad
-        let activity = ActivityLogViewModel(config: config)
-        PluginRegistry.shared.register(activity, category: .habitsAndMetrics)
-        _activityVM = State(wrappedValue: activity)
+        _activityVM = State(wrappedValue: Self.loadedPlugin(ActivityLogViewModel.self))
 #endif
-#if Valoraciones
-        let ratings = RatingsViewModel(config: config)
-        PluginRegistry.shared.register(ratings, category: .bookDetails)
-        _ratingsVM = State(wrappedValue: ratings)
-#endif
-#if FechaObjetivo
-        let dueDates = DueDateViewModel(config: config)
-        PluginRegistry.shared.register(dueDates, category: .planning)
-        _dueDateVM = State(wrappedValue: dueDates)
-#endif
-#if Recordatorios && FechaObjetivo
-        let reminders = RemindersViewModel(config: config, dueDateVM: dueDates)
-        PluginRegistry.shared.register(reminders, category: .planning)
-        _remindersVM = State(wrappedValue: reminders)
-#endif
+    }
+
+    /// Un plugin que ya ha creado el registro. Si no está, el manifiesto no cuadra con las
+    /// condiciones del producto: se para al arrancar diciendo cuál falta.
+    private static func loadedPlugin<P: FeaturePlugin>(_ type: P.Type) -> P {
+        guard let plugin = PluginRegistry.shared.plugin(type) else {
+            fatalError("El manifiesto del producto no incluye \(type)")
+        }
+        return plugin
     }
 
     var body: some Scene {
@@ -189,21 +126,6 @@ struct ReadItApp: App {
 #if Temporizador
             .environment(timerVM)
 #endif
-#if Notas
-            .environment(notesVM)
-#endif
-#if Prioridades
-            .environment(priorityVM)
-#endif
-#if ListaDeseos
-            .environment(wishlistVM)
-#endif
-#if AlertasContenido
-            .environment(contentAlertsVM)
-#endif
-#if BusquedaOrden
-            .environment(searchSortVM)
-#endif
 #if Estadisticas
             .environment(statsVM)
 #endif
@@ -212,15 +134,6 @@ struct ReadItApp: App {
 #endif
 #if RegistroActividad
             .environment(activityVM)
-#endif
-#if Valoraciones
-            .environment(ratingsVM)
-#endif
-#if FechaObjetivo
-            .environment(dueDateVM)
-#endif
-#if Recordatorios && FechaObjetivo
-            .environment(remindersVM)
 #endif
 
 #else
@@ -348,21 +261,6 @@ struct ReadItApp: App {
 #if Temporizador
             .environment(timerVM)
 #endif
-#if Notas
-            .environment(notesVM)
-#endif
-#if Prioridades
-            .environment(priorityVM)
-#endif
-#if ListaDeseos
-            .environment(wishlistVM)
-#endif
-#if AlertasContenido
-            .environment(contentAlertsVM)
-#endif
-#if BusquedaOrden
-            .environment(searchSortVM)
-#endif
 #if Estadisticas
             .environment(statsVM)
 #endif
@@ -371,15 +269,6 @@ struct ReadItApp: App {
 #endif
 #if RegistroActividad
             .environment(activityVM)
-#endif
-#if Valoraciones
-            .environment(ratingsVM)
-#endif
-#if FechaObjetivo
-            .environment(dueDateVM)
-#endif
-#if Recordatorios && FechaObjetivo
-            .environment(remindersVM)
 #endif
 
 #endif
