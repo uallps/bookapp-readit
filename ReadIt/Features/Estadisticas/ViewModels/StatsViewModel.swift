@@ -36,7 +36,8 @@ struct ReadingStatisticsSummary: Equatable {
 }
 
 /// Plugin de datos para F5 (Estadísticas).
-/// Depende de F1 (Progreso) según la relación <<requires>> del modelo de características.
+/// No exige F1 (Progreso): sin él cuenta libros por estado; si F1 está compilado (`#if Progreso`),
+/// añade también las páginas leídas y el avance medio.
 @Observable
 final class StatsViewModel: DataPlugin {
     let name = "Estadísticas"

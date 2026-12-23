@@ -21,6 +21,23 @@ jobs:
         producto: [Base, Comun, Premium]
     steps:
       - uses: actions/checkout@v4
+      - name: Pruebas
+        run: |
+          # Las pruebas están en el esquema ReadIt. Para probar cada producto se compilan
+          # con sus mismas condiciones (SWIFT_ACTIVE_COMPILATION_CONDITIONS).
+          case "${{ matrix.producto }}" in
+            Base)
+              CONDICIONES="" ;;
+            Comun)
+              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas" ;;
+            Premium)
+              CONDICIONES="Progreso Notas Categorias Valoraciones Estadisticas Prioridades FechaObjetivo Recordatorios Temporizador RetoAnual ListaDeseos AlertasContenido RegistroActividad BusquedaOrden" ;;
+          esac
+          xcodebuild test -project ReadIt.xcodeproj \
+            -scheme ReadIt -destination 'platform=macOS' \
+            -derivedDataPath build-pruebas \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG $CONDICIONES" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar
         run: |
           # El esquema de Xcode se llama como el producto («ReadIt Premium»).
@@ -75,6 +92,13 @@ jobs:
           path: .build
           key: linux-${{ matrix.producto }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: linux-${{ matrix.producto }}-
+      - name: Pruebas
+        run: |
+          TRAITS=""
+          if [ "${{ matrix.producto }}" != Base ]; then
+            TRAITS="--traits ${{ matrix.producto }}"
+          fi
+          swift test $TRAITS
       - name: Compilar
         run: |
           TRAITS=""
@@ -125,14 +149,60 @@ jobs:
       - uses: actions/checkout@v4
       - uses: seanmiddleditch/gha-setup-vsdevenv@v5
       - uses: compnerd/gha-setup-swift@v0.3.0
+        # Su propia comprobación («swift --version») a veces falla porque Swift no llega al PATH,
+        # aunque la instalación ha ido bien. No paramos aquí: lo arregla el paso siguiente.
+        continue-on-error: true
         with:
           branch: swift-6.3.3-release
           tag: 6.3.3-RELEASE
+      - name: Asegurar Swift en el PATH
+        # A veces el instalador deja Swift instalado pero «swift» no llega al PATH de los pasos
+        # siguientes («The term 'swift' is not recognized»). Buscamos dónde está y lo añadimos.
+        run: |
+          $base = Join-Path $env:USERPROFILE "AppData\Local\Programs\Swift"
+          # El instalador puede dar «Installation successful» antes de terminar de copiar el
+          # toolchain (swift.exe): esperamos hasta 5 minutos a que aparezca.
+          $limite = (Get-Date).AddMinutes(5)
+          do {
+            $swiftExe = Get-ChildItem $base -Recurse -Filter swift.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($swiftExe) { break }
+            Write-Host "Esperando a que termine de instalarse el toolchain de Swift..."
+            Start-Sleep -Seconds 15
+          } while ((Get-Date) -lt $limite)
+          if (-not $swiftExe) { Write-Error "Swift no ha terminado de instalarse en $base"; exit 1 }
+          $carpetas = Get-ChildItem $base -Recurse -Include swift.exe, swiftCore.dll -ErrorAction SilentlyContinue |
+            ForEach-Object { $_.DirectoryName } | Select-Object -Unique
+          if (-not $carpetas) { Write-Error "No se encuentra Swift en $base"; exit 1 }
+          foreach ($carpeta in $carpetas) {
+            Write-Host "Añadida al PATH: $carpeta"
+            Add-Content -Path $env:GITHUB_PATH -Value $carpeta
+            $env:Path = "$carpeta;$env:Path"
+          }
+          # Si la instalación no dejó SDKROOT, lo buscamos también (lo necesita el compilador).
+          if (-not $env:SDKROOT) {
+            $sdk = Get-ChildItem $base -Recurse -Directory -Filter Windows.sdk -ErrorAction SilentlyContinue |
+              Select-Object -First 1 -ExpandProperty FullName
+            if ($sdk) {
+              Write-Host "SDKROOT: $sdk"
+              Add-Content -Path $env:GITHUB_ENV -Value "SDKROOT=$sdk\"
+            }
+          }
+          # Comprobación: si Swift sigue sin funcionar, el job falla aquí con un mensaje claro.
+          swift --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - uses: actions/cache@v4
         with:
           path: .build
           key: windows-${{ matrix.producto }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
           restore-keys: windows-${{ matrix.producto }}-
+      - name: Pruebas
+        run: |
+          $traits = @()
+          if ("${{ matrix.producto }}" -ne "Base") {
+            $traits = @("--traits", "${{ matrix.producto }}")
+          }
+          swift test @traits
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar
         run: |
           $traits = @()
@@ -169,6 +239,42 @@ jobs:
           name: captura-${{ matrix.producto }}-Windows
           path: captura-${{ matrix.producto }}-Windows.png
           if-no-files-found: error    # si falta el fichero, el job falla
+
+  # ---------- Pull request: comentario con los enlaces a los paquetes ----------
+  comentario:
+    needs: [macos, linux, windows]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Preparar el mensaje
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          icono() { [ "$1" = success ] && echo "✅" || echo "❌"; }
+          {
+            echo "### Paquetes de este pull request"
+            echo
+            echo "Pruebas y compilación: macOS $(icono ${{ needs.macos.result }}) · Linux $(icono ${{ needs.linux.result }}) · Windows $(icono ${{ needs.windows.result }})"
+            echo
+            echo "| Paquete | Descarga |"
+            echo "|---|---|"
+            gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '.artifacts[] | select(.name | startswith("ReadIt-")) | .name + " " + (.id | tostring)' |
+              sort | while read -r nombre id; do
+                echo "| $nombre | [descargar]($RUN/artifacts/$id) |"
+              done
+            echo
+            echo "Commit ${{ github.event.pull_request.head.sha }} · [ejecución completa]($RUN)"
+          } > comentario.md
+          cat comentario.md
+      - uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: paquetes
+          path: comentario.md
 
   # ---------- Release: solo al empujar una etiqueta v* ----------
   release:
@@ -208,7 +314,13 @@ jobs:
       - name: Avisar
         run: |
           icono() { [ "$1" = success ] && echo "✅" || { [ "$1" = skipped ] && echo "⏭️" || echo "❌"; }; }
-          if [ "${{ contains(needs.*.result, 'failure') }}" = true ]; then
+          # Cualquier resultado que no sea éxito u omitido cuenta como fallo: «failure», «cancelled»
+          # y también «abandoned» (GitHub no encontró un runner de macOS libre y abandonó el trabajo).
+          FALLO=false
+          for r in ${{ needs.macos.result }} ${{ needs.linux.result }} ${{ needs.windows.result }}; do
+            case "$r" in success|skipped) ;; *) FALLO=true ;; esac
+          done
+          if [ "$FALLO" = true ]; then
             TITULO="❌ Algún producto ha fallado"; COLOR=15158332
           else
             TITULO="✅ Todos los productos compilan"; COLOR=3066993

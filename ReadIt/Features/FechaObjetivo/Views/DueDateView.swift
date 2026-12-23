@@ -1,4 +1,5 @@
 #if FechaObjetivo
+import Foundation
 import SwiftUI
 
 struct DueDateView: View {
@@ -66,5 +67,15 @@ struct DueDateView: View {
         if days <= 3 { return .orange }
         return .secondary
     }
+}
+
+#Preview("Sin fecha") {
+    DueDateView(dueDate: .constant(nil))
+        .padding()
+}
+
+#Preview("Con fecha") {
+    DueDateView(dueDate: .constant(Date(timeIntervalSinceNow: 2 * 86_400)))
+        .padding()
 }
 #endif

@@ -15,7 +15,7 @@ final class NotesViewModel: DataPlugin {
     // volvería arriba del todo con cada letra. Se redibuja al pulsar el botón (cambian los datos).
     @ObservationIgnored var draftText = ""
     @ObservationIgnored var draftPage = ""
-
+    var editingNoteId: UUID? = nil
     @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let storageProvider: NotesStorageProvider
     @ObservationIgnored private var loaded = false
@@ -46,6 +46,33 @@ final class NotesViewModel: DataPlugin {
             updated.append(BookNotes(bookId: bookId, notes: notes))
         }
         items = updated
+    }
+
+
+    /// Borra una nota concreta de un libro utilizando su identificador.
+    func deleteNote(id noteId: UUID, from bookId: UUID) {
+        let updatedNotes = getNotes(bookId: bookId).filter {
+            $0.id != noteId
+        }
+
+        setNotes(updatedNotes, for: bookId)
+    }
+
+    /// Modifica el texto y la página de una nota sin cambiar su identificador ni su fecha.
+    func editNote(id noteId: UUID, in bookId: UUID, text: String, page: Int?) {
+        let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanText.isEmpty else { return }
+
+        var updatedNotes = getNotes(bookId: bookId)
+
+        guard let index = updatedNotes.firstIndex(where: { $0.id == noteId }) else {
+            return
+        }
+
+        updatedNotes[index].text = cleanText
+        updatedNotes[index].page = page
+
+        setNotes(updatedNotes, for: bookId)
     }
 
     // MARK: - DataPlugin

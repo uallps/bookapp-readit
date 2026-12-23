@@ -17,12 +17,18 @@ final class CategoriesViewModel: DataPlugin {
     // @ObservationIgnored: escribir no redibuja el detalle. Si lo redibujara, en GTK el scroll
     // volvería arriba del todo con cada letra. Se redibuja al pulsar el botón (cambian los datos).
     @ObservationIgnored var newCategoryDraft = ""
+    /// Categoría que se está renombrando desde Ajustes (observada para alternar el modo de edición).
+    var editingCategory: String?
+    /// Borrador para renombrar una categoría desde Ajustes (no redibuja en cada tecla).
+    @ObservationIgnored var renameCategoryDraft = ""
     var bookCategories: [UUID: BookCategories] = [:] {
         didSet { save() }
     }
 
     @ObservationIgnored private let storageProvider: CategoryStorageProvider
     @ObservationIgnored private var loaded = false
+    /// Identificador reservado para categorías creadas desde la pantalla «Categorías» sin estar asignadas a un libro.
+    private static let catalogBookId = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
 
     init(config: AppConfig, storageProvider: CategoryStorageProvider = JSONCategoryStorageProvider()) {
         self.config = config
@@ -64,8 +70,78 @@ final class CategoriesViewModel: DataPlugin {
         updateCategories(bookId: bookId, categories: categories)
     }
 
+    func addCategory(_ category: String) {
+        let normalized = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty,
+              !allCategories.contains(where: { $0.caseInsensitiveCompare(normalized) == .orderedSame })
+        else { return }
+        addCategory(normalized, to: Self.catalogBookId)
+    }
+
     func removeCategory(_ category: String, from bookId: UUID) {
         updateCategories(bookId: bookId, categories: categories(for: bookId).filter { $0 != category })
+    }
+
+    func renameCategory(_ oldName: String, to newName: String) {
+        let trimmedNew = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedNew.isEmpty, oldName != trimmedNew else { return }
+
+        var updated: [UUID: BookCategories] = [:]
+        var changed = false
+
+        for (bookId, entry) in bookCategories {
+            let replaced = entry.categories.map { category -> String in
+                if category.caseInsensitiveCompare(oldName) == .orderedSame {
+                    changed = true
+                    return trimmedNew
+                }
+                return category
+            }
+            let normalized = Self.normalizedCategories(replaced)
+            if !normalized.isEmpty {
+                updated[bookId] = BookCategories(bookId: bookId, categories: normalized)
+            }
+        }
+
+        if changed {
+            bookCategories = updated
+        }
+        if let selected = selectedCategory, selected.caseInsensitiveCompare(oldName) == .orderedSame {
+            selectedCategory = trimmedNew
+        }
+        if let editing = editingCategory, editing.caseInsensitiveCompare(oldName) == .orderedSame {
+            editingCategory = nil
+            renameCategoryDraft = ""
+        }
+    }
+
+    func deleteCategoryGlobally(_ category: String) {
+        var updated: [UUID: BookCategories] = [:]
+        var changed = false
+
+        for (bookId, entry) in bookCategories {
+            let filtered = entry.categories.filter {
+                if $0.caseInsensitiveCompare(category) == .orderedSame {
+                    changed = true
+                    return false
+                }
+                return true
+            }
+            if !filtered.isEmpty {
+                updated[bookId] = BookCategories(bookId: bookId, categories: filtered)
+            }
+        }
+
+        if changed {
+            bookCategories = updated
+        }
+        if let selected = selectedCategory, selected.caseInsensitiveCompare(category) == .orderedSame {
+            selectedCategory = nil
+        }
+        if let editing = editingCategory, editing.caseInsensitiveCompare(category) == .orderedSame {
+            editingCategory = nil
+            renameCategoryDraft = ""
+        }
     }
 
     func categories(in books: [Book]) -> [String] {

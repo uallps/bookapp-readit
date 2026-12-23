@@ -11,6 +11,15 @@ let backend: Target.Dependency = .product(name: "BackendWin32", package: "SwiftO
 let backend: Target.Dependency? = nil
 #endif
 
+/// Mismos ajustes de Swift para la app y para el target de pruebas.
+let swiftSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v5),
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
+
 let package = Package(
     name: "ReadIt",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Prioridades).
@@ -29,7 +38,8 @@ let package = Package(
         .trait(name: "Valoraciones", description: "Característica opcional F4: Valoraciones y reseñas"),
         .trait(name: "FechaObjetivo", description: "Característica opcional O2: Fecha objetivo de lectura"),
         .trait(name: "Recordatorios", description: "Característica opcional O3: Recordatorios y avisos de vencimiento (requiere FechaObjetivo)", enabledTraits: ["FechaObjetivo"]),
-        .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (requiere Progreso)", enabledTraits: ["Progreso"]),
+        // F5 no exige F1: sin Progreso muestra el recuento por estado; con Progreso añade las páginas.
+        .trait(name: "Estadisticas", description: "Característica común F5: Estadísticas de lectura (usa Progreso si está activo)"),
         .trait(name: "RetoAnual", description: "Característica opcional O6: Reto anual de lectura"),
         .trait(name: "RegistroActividad", description: "Característica opcional O9: Registro de actividad de lectura"),
         // Un producto es una selección de características (tabla de productos en el README).
@@ -62,13 +72,14 @@ let package = Package(
                 .copy("Resources/ReadItOwlHalf.png"),
                 .copy("Resources/ReadItOwlClosed.png"),
             ],
-            swiftSettings: [
-                .swiftLanguageMode(.v5),
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ]
+            swiftSettings: swiftSettings
+        ),
+        // Pruebas automáticas (Swift Testing): `swift test` o `swift test --traits Premium`.
+        .testTarget(
+            name: "ReadItTests",
+            dependencies: ["ReadIt", "SwiftUI"],
+            path: "ReadItTests",
+            swiftSettings: swiftSettings
         ),
     ]
 )

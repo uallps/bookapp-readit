@@ -152,6 +152,12 @@ struct ReadItApp: App {
                 BookListView(storageProvider: config.storageType.makeProvider())
                     .id(config.storageType)
                     .tabItem { Label("Libros", systemImage: "books.vertical") }
+#if Categorias
+                if config.enableCategories {
+                    CategoriesListView()
+                        .tabItem { Label("Categorías", systemImage: "tag") }
+                }
+#endif
 #if Temporizador
                 if config.enableTimer {
                     ReadingTimerView()
@@ -227,6 +233,13 @@ struct ReadItApp: App {
                         NavigationLink(value: "libros") {
                             Label("Libros", systemImage: "books.vertical")
                         }
+#if Categorias
+                        if config.enableCategories {
+                            NavigationLink(value: "categorias") {
+                                Label("Categorías", systemImage: "tag")
+                            }
+                        }
+#endif
 #if Temporizador
                         if config.enableTimer {
                             NavigationLink(value: "temporizador") {
@@ -254,6 +267,11 @@ struct ReadItApp: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 4) {
                             sidebarItem("Libros", systemImage: "books.vertical", value: "libros")
+#if Categorias
+                            if config.enableCategories {
+                                sidebarItem("Categorías", systemImage: "tag", value: "categorias")
+                            }
+#endif
 #if Temporizador
                             if config.enableTimer {
                                 sidebarItem("Temporizador", systemImage: "clock", value: "temporizador")
@@ -286,6 +304,14 @@ struct ReadItApp: App {
                 switch selection {
                 case "libros":
                     BookListView(storageProvider: config.storageType.makeProvider())
+#if Categorias
+                case "categorias":
+                    if config.enableCategories {
+                        CategoriesListView()
+                    } else {
+                        Text("Activa las categorías en Ajustes")
+                    }
+#endif
 #if Temporizador
                 case "temporizador":
                     if config.enableTimer {

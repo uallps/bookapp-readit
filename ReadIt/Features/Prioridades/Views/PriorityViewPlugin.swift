@@ -1,22 +1,18 @@
+
 #if Prioridades
 import SwiftUI
 
-// MARK: - ViewPlugin: las vistas que aporta el plugin de Prioridades (Sesión 8)
-
 extension PriorityViewModel: ViewPlugin {
-    /// El ajuste «Mostrar prioridades».
     var isEnabled: Bool { config.showPriorities }
 
-    /// Pastilla Alta / Media / Baja en la fila del libro.
     func bookRowView(for book: Book) -> some View {
         PriorityPill(priority: getPriority(bookId: book.id))
     }
 
-    /// Sección «Prioridad de lectura» del detalle.
     func bookDetailView(for book: Book) -> some View {
-        // GTK4: capturar en variables locales antes de los Binding.
         let vm = self
         let bookId = book.id
+
         DetailSection("Prioridad de lectura") {
             Picker("Prioridad", selection: Binding(
                 get: { vm.getPriority(bookId: bookId) },
@@ -32,7 +28,6 @@ extension PriorityViewModel: ViewPlugin {
     }
 
     func settingsView() -> some View {
-        // GTK4: capturar en una variable local antes de crear el Binding.
         let config = self.config
         PluginSettingToggle("Prioridad de lectura", isOn: Binding(
             get: { config.showPriorities },
@@ -41,7 +36,8 @@ extension PriorityViewModel: ViewPlugin {
     }
 }
 
-/// Pastilla de color con la prioridad del libro. Si no tiene prioridad, no muestra nada.
+// MARK: - PriorityPill
+
 struct PriorityPill: View {
     let priority: Priority?
 
@@ -74,6 +70,63 @@ struct PriorityPill: View {
         case .medium: return .orange
         case .low: return .secondary
         }
+    }
+}
+
+// MARK: - Preview Storage
+
+private final class PreviewPriorityStorageProvider: PriorityStorageProvider {
+    func loadPriorities() async throws -> [BookPriority] {
+        []
+    }
+
+    func savePriorities(_ items: [BookPriority]) async throws {}
+}
+
+// MARK: - Previews
+
+#Preview("Pastillas de prioridad") {
+    VStack(alignment: .leading, spacing: 12) {
+        PriorityPill(priority: .high)
+        PriorityPill(priority: .medium)
+        PriorityPill(priority: .low)
+        PriorityPill(priority: nil)
+    }
+    .padding()
+}
+
+#Preview("Libro con prioridad alta") {
+    let book = MockStorageProvider.exampleBooks[0]
+
+    let vm = {
+        let model = PriorityViewModel(
+            config: AppConfig(
+                defaults: UserDefaults(suiteName: "ReadItPreview")!
+            ),
+            storageProvider: PreviewPriorityStorageProvider()
+        )
+
+        model.setPriority(.high, for: book.id)
+        return model
+    }()
+
+    Form {
+        vm.bookDetailView(for: book)
+    }
+}
+
+#Preview("Libro sin prioridad") {
+    let book = MockStorageProvider.exampleBooks[0]
+
+    let vm = PriorityViewModel(
+        config: AppConfig(
+            defaults: UserDefaults(suiteName: "ReadItPreview")!
+        ),
+        storageProvider: PreviewPriorityStorageProvider()
+    )
+
+    Form {
+        vm.bookDetailView(for: book)
     }
 }
 #endif

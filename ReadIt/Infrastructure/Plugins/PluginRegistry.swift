@@ -7,7 +7,8 @@ final class PluginRegistry {
     private(set) var plugins: [FeaturePlugin] = []
     private var pluginCategories: [ObjectIdentifier: PluginCategory] = [:]
 
-    private init() {}
+    /// No es privado: cada prueba crea su propio registro vacío y aislado sin compartirlo con la app.
+    init() {}
 
     func register(_ plugin: FeaturePlugin, category: PluginCategory = .general) {
         guard !plugins.contains(where: { $0 === plugin }) else { return }

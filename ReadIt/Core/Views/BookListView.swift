@@ -32,7 +32,7 @@ struct BookListView: View {
                     .toolbar {
                         // Al añadir se abre directamente su detalle, para escribir título y autor.
                         Button("Añadir libro") {
-                            selectedBookID = viewModel.addBook()
+                            openDetail(viewModel.addBook())
                         }
                     }
                     .appNavigationTitle("Libros")
@@ -132,10 +132,10 @@ struct BookListView: View {
 #if os(Linux)
         // En GTK un Button, aunque sea .plain, dibuja una línea fina debajo (la sombra del tema).
         // Con un toque sobre la fila se abre igual y la tarjeta queda limpia.
-        row.onTapGesture { selectedBookID = book.id }
+        row.onTapGesture { openDetail(book.id) }
 #else
         // En Windows se mantiene el Button: el script de la CI pulsa sobre el título y lo necesita.
-        Button(action: { selectedBookID = book.id }) {
+        Button(action: { openDetail(book.id) }) {
             row
         }
         .buttonStyle(.plain)
@@ -144,9 +144,23 @@ struct BookListView: View {
 
     private var backButton: some View {
         Button("<- Back") {
-            selectedBookID = nil
+            closeDetail()
         }
         .frame(height: 48)
+    }
+
+    /// Abre el detalle de un libro y apunta su título por si hay que recuperarlo al volver.
+    private func openDetail(_ id: UUID) {
+        viewModel.beginEditing(id: id)
+        selectedBookID = id
+    }
+
+    /// Vuelve a la lista comprobando que el libro no se queda sin título.
+    private func closeDetail() {
+        if let selectedBookID {
+            viewModel.finishEditing(id: selectedBookID)
+        }
+        selectedBookID = nil
     }
 
     /// Binding para que el detalle edite el libro a través del ViewModel.
@@ -156,4 +170,12 @@ struct BookListView: View {
             set: { viewModel.updateBook($0) }
         )
     }
+}
+
+#Preview("Con libros") {
+    BookListView(storageProvider: MockStorageProvider())
+}
+
+#Preview("Vacía") {
+    BookListView(storageProvider: MockStorageProvider(books: []))
 }
