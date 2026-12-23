@@ -29,6 +29,15 @@ final class ActivityLogViewModel: DataPlugin {
     @ObservationIgnored private var loaded = false
     @ObservationIgnored private var isRestoring = false
 
+    // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
+
+    static var category: PluginCategory { .habitsAndMetrics }
+
+    /// El registro crea el plugin a partir de su tipo: guarda sus datos donde siempre.
+    convenience init(context: PluginContext) {
+        self.init(config: context.config)
+    }
+
     init(config: AppConfig, storageProvider: ActivityLogStorageProvider = JSONActivityLogStorageProvider()) {
         self.config = config
         self.storageProvider = storageProvider
