@@ -160,6 +160,16 @@ jobs:
         # siguientes («The term 'swift' is not recognized»). Buscamos dónde está y lo añadimos.
         run: |
           $base = Join-Path $env:USERPROFILE "AppData\Local\Programs\Swift"
+          # El instalador puede dar «Installation successful» antes de terminar de copiar el
+          # toolchain (swift.exe): esperamos hasta 5 minutos a que aparezca.
+          $limite = (Get-Date).AddMinutes(5)
+          do {
+            $swiftExe = Get-ChildItem $base -Recurse -Filter swift.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($swiftExe) { break }
+            Write-Host "Esperando a que termine de instalarse el toolchain de Swift..."
+            Start-Sleep -Seconds 15
+          } while ((Get-Date) -lt $limite)
+          if (-not $swiftExe) { Write-Error "Swift no ha terminado de instalarse en $base"; exit 1 }
           $carpetas = Get-ChildItem $base -Recurse -Include swift.exe, swiftCore.dll -ErrorAction SilentlyContinue |
             ForEach-Object { $_.DirectoryName } | Select-Object -Unique
           if (-not $carpetas) { Write-Error "No se encuentra Swift en $base"; exit 1 }
