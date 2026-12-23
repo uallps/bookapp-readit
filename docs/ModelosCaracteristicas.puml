@@ -80,7 +80,7 @@ note on link: **XOR**
 ' ==========================================
 ' RESTRICCIONES CRUZADAS (Cross-Tree)
 ' ==========================================
-F5 ..> F1 : <<requires>>
+' F5 no exige F1: si Progreso está activo, añade las páginas leídas (#if Progreso).
 O3 ..> O2 : <<requires>>
 
 @enduml
