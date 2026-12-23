@@ -1,0 +1,335 @@
+﻿*   4c6fe1a Merge feature/f1-total-valido en develop (F1: total válido)
+|\  
+| * 4a6a83f F1: sin porcentaje si el total no es válido (0 o menos que las páginas leídas)
+* |   ab1219e Merge feature/s11-isbn-ajustes en develop (ISBN: cargar datos guardados al arrancar)
+|\ \  
+| |/  
+|/|   
+| * ef047c7 S11: el plugin de ISBN carga los datos guardados al crearse
+|/  
+*   b86ef93 Merge branch 'feature/s11-isbn-servicio' into develop
+|\  
+| * 421b53a S11: FakeHTTPClient y pruebas unitarias del servicio de Open Library
+| * 9102f2b S11: completa modelos Codable, portadas y manejo de respuestas en OpenLibraryISBNService
+| * 455f27c S11: protocolo HTTPClient e inyección de dependencias en OpenLibraryISBNService
+| * 6ff3a90 S11: Modelo ISBN con normalización y validación
+|/  
+*   2c2e5f0 Merge branch 'feature/s11-isbn-plugin' into develop
+|\  
+| * 23cf91d Implementa e integra el plugin de búsqueda de datos por ISBN (O11)
+|/  
+*   6d766d4 Merge feature/s11-manifiesto en develop (manifiesto de plugins)
+|\  
+| * 4203c4d S11: manifiesto de plugins; el registro crea los plugins en orden y comprueba los requeridos
+|/  
+*   d29d36e Merge feature/s11-esqueleto-isbn en develop (esqueleto de O11)
+|\  
+| * a2da2a0 S11: esqueleto de O11 Datos por ISBN (trait, condiciones, permiso de red y contrato)
+|/  
+*   fdfd5dc Merge main en develop tras v1.1.0
+|\  
+| *   483c7c7 Merge pull request #15 from uallps/develop
+| |\  
+| |/  
+|/|   
+* |   f01018c Merge feature/version-1.1 en develop (versión 1.1 y arreglo de Swift en Windows)
+|\ \  
+| * | 36c24cd CI: en Windows, esperar a que el toolchain de Swift termine de instalarse
+| * | 66da9f3 CI: en Windows, seguir aunque falle la comprobación de gha-setup-swift y verificar swift en nuestro paso
+| * | da69295 Versión 1.1 en el proyecto de Xcode
+|/ /  
+* |   871d877 Merge feature/readme-diagramas en develop (README, diagramas y PATH de Swift en Windows)
+|\ \  
+| * | 29863b4 CI: asegura que swift está en el PATH en Windows tras instalarlo
+| * | 223e35b Docs: README al día (pantallas, pruebas, dependencias, flujo Git, limitaciones) y diagramas regenerados
+|/ /  
+* |   fd7a6e0 Merge feature/estadisticas-sin-progreso en develop (F5 sin exigir F1)
+|\ \  
+| * | 451c0e7 F5: Estadísticas ya no exige Progreso (F1); usa sus datos solo si está activo
+* | |   99f6ae7 Merge feature/discord-cancelados en develop (aviso de Discord en rojo si falla, se cancela o se abandona)
+|\ \ \  
+| |/ /  
+|/| |   
+| * | 137e931 CI: el aviso de Discord también sale en rojo si GitHub abandona un trabajo
+| * | 49d16f3 CI: el aviso de Discord sale en rojo si algún trabajo falla o se cancela
+|/ /  
+| | * bd2e379 Demo Sesión 10: prueba rota a propósito para comprobar que la PR sale en rojo
+| |/  
+|/|   
+* | af85f2b Merge main en develop (sincronizar README de v1.0.0)
+|\| 
+| *   582432f Merge develop en main (v1.0.0: 14 plugins, línea de productos, diseño ReadIT y splash)
+| |\  
+| * | 5458552 Revise functionalities section in README
+* | |   13a8d69 Merge feature/titulo-obligatorio en develop (título obligatorio)
+|\ \ \  
+| * | | 515a77d Núcleo: el título de un libro no puede quedar vacío (aviso en el detalle, descarte o recuperación al volver)
+* | | |   b958ad2 Merge feature/previews-recordatorios en develop (vistas previas de Recordatorios)
+|\ \ \ \  
+| |/ / /  
+|/| | |   
+| * | | 90e0b2f Sesión 10: vistas previas de Recordatorios
+|/ / /  
+* | |   02bca88 Merge feature: previews de Notas, Prioridades y Lista de deseos
+|\ \ \  
+| * | | 214799d Añadir previews de Notas, Prioridades y Lista de deseos
+|/ / /  
+* | |   c8a77b3 Merge feature: edición y borrado de notas
+|\ \ \  
+| * | | 116ed06 Implementar edición y borrado de notas
+* | | |   6656ac8 eMMrge branch 'feature/previews-sergio' into develop
+|\ \ \ \  
+| |/ / /  
+|/| | |   
+| * | | 9ba09dc UI: pantalla de Categorías en barra lateral y buscador con orden compacto
+| * | | 2c06707 Categorías: gestionar (renombrar y borrar) categorías desde Ajustes
+| * | | 5103bb1 Sesión 10: vistas previas #Preview de Alertas de contenido
+| * | | c0df6ec Sesión 10: vistas previas #Preview de Alertas de contenido
+| * | | b5c0080 Sesión 10: vistas previas #Preview de Categorías
+|/ / /  
+* | |   28a1cfc Merge sesion-10 en develop (pruebas con Swift Testing, vistas previas y pipeline)
+|\ \ \  
+| |_|/  
+|/| |   
+| * | 61cd27a Sesión 10: pruebas con Swift Testing, vistas previas #Preview y pipeline con tests y comentario en PR
+|/ /  
+* |   56738ca Merge feature/splash-buho-marian en develop (pantalla de carga inicial con búho pestañeando)
+|\ \  
+| * | 22109d6 cambios
+| * | b1515f2 UI: pantalla de carga inicial con el búho de ReadIT pestañeando
+* | |   4d0e54f Merge feature/ui-arreglos-iphone en develop (arreglos iPhone, Mac, categorías y Añadir libro)
+|\ \ \  
+| |/ /  
+|/| |   
+| * | f60db75 Linux: quitar ObservationBoundary del detalle (no evitaba el salto del scroll)
+| * |   cb836c4 Merge remote-tracking branch 'origin/develop' into feature/ui-arreglos-iphone
+| |\ \  
+| |/ /  
+|/| |   
+* | |   9e3caa1 Merge feature/ui-readit-marian en develop (identidad ReadIT, Reto y estadísticas desacoplados, Actividad, Ajustes y barra lateral macOS)
+|\ \ \  
+| | * | 52ede24 iPhone: botones de categoría en varias líneas en vez de partir el texto
+| | * | a69a2de Mac: campos de texto del detalle a todo el ancho (PlainTextField) en notas, categorías, actividad y reseña
+| | * | b37b3ec iPhone: botones del detalle por separado, campo de páginas y chips en varias líneas; Añadir libro abre el detalle; Linux: el scroll del detalle no vuelve arriba
+| |/ /  
+| * | 7d46fd6 Refactor UI: desacoplar Estadísticas y Reto anual y sidebar nativa en macOS
+| * | ef124d8 UI: identidad ReadIT, Reto+Estadísticas unificados, calendario de racha en Actividad y Ajustes en tarjetas
+|/ /  
+* |   9c53644 Merge feature/ui-pulido en develop (diseño: tarjetas, insignias, detalle y cabecera en Linux, Windows y Mac)
+|\ \  
+| * | 595c8c3 Windows: insignias, tarjetas y cabecera de la lista que se ven en Win32; diagrama actualizado
+| * | 3552d23 UI: detalle del libro en tarjetas (DetailSection), secciones de plugins como funciones del ViewModel y sin saltos de scroll al escribir
+| * | 9a57420 UI: pantallas en tarjetas, barra lateral resaltada, etiquetas en el detalle y sin línea bajo las filas
+| * | 98526e2 UI: tarjetas, chips, insignias de estado y barra lateral responsive (Linux/Windows)
+|/ /  
+* |   0e0d993 Merge feature/s8-valoraciones-fecha-recordatorios-adrian en develop (S8: Valoraciones, Fecha objetivo y Recordatorios como plugins)
+|\ \  
+| * | 17c913d S8: migrar Valoraciones, FechaObjetivo y Recordatorios a ViewPlugin y BookListPlugin
+|/ /  
+* |   95e55b5 Merge feature/s8-estadisticas-reto-registro-marian en develop (S8: Estadísticas, Reto anual y Registro de actividad como plugins)
+|\ \  
+| * | 04989c0 S8: migrar RegistroActividad (O9) a ViewPlugin
+| * | 7508300 S8: migrar RetoAnual (O6) a ViewPlugin
+| * | 64494ad S8: migrar Estadisticas (F5) a ViewPlugin
+|/ /  
+* |   52c0361 Merge feature/s9-ci-actualizado en develop (CI: Windows en verde, sin duplicar en PR)
+|\ \  
+| * | adab974 CI: pulsar el «<- Back» dibujado en la cabecera de navegación (Windows)
+| * | e7fd0aa CI: script de Windows adaptado a ReadIt (volver con el botón dibujado, solo comprobaciones del Base) y ci.yml sin duplicar en PR
+* | |   9a3a216 Merge feature/s9-productos en develop (S9: productos Comun y Premium, workflow productos.yml)
+|\ \ \  
+| |/ /  
+|/| |   
+| * | ef7f447 S9: productos Comun y Premium (traits), workflow productos.yml con matriz 3x3, release y Discord, y tabla de productos
+|/ /  
+* |   6abb608 Merge feature/ui-macos-formstyle en develop (Form agrupado en macOS)
+|\ \  
+| * | 148cb90 UI: Form agrupado a todo el ancho en macOS (detalle, Ajustes, Estadísticas, Reto anual, Actividad)
+|/ /  
+* |   8e15c9a Merge feature/s9-targets-xcode en develop (S9: productos Comun y Premium en Xcode)
+|\ \  
+| * | 8d55b22 S9: targets de Xcode ReadIt Comun (F1-F5) y ReadIt Premium (14 features) + esquemas compartidos
+|/ /  
+* |   a034dd6 ge branch 'feature/s8-categorias-alertas-busqueda-sergio' into develop
+|\ \  
+| * | 0562566 feat(s8):Encapsulacion de Busqueda y orden
+| * | 7322006 feat(s8):Encapsulacion de Alertas de contenido
+| * | ff96065 feat:Encapsulacion de la feature Categorias
+|/ /  
+* |   94ea7a1 Merge feature/s8-notas-prioridades-deseos-carmen en develop (S8: Notas, Prioridades y Lista de deseos como plugins)
+|\ \  
+| * | e0ea553 S8: Prioridades y Lista de deseos como ViewPlugin (+BookListPlugin); Notas sin título duplicado
+| * | 81a9151 feat(plugins): integrar traits de Notas, Prioridades y ListaDeseos
+|/ /  
+* |   69a3fa1 Merge feature/s8-persistencia-xor en develop (O5 Persistencia)
+|\ \  
+| * | 4eac9ee S8: O5 Persistencia obligatoria (JSON XOR SwiftData), JSON siempre disponible; quita traits PersistenciaJSON/CoreData y la restricción JSON excludes Notas
+|/ /  
+* |   51805a1 Merge feature/s8-diagrama-clases en develop (diagrama de clases S8)
+|\ \  
+| * | 2c9e31b S8: diagrama de clases del sistema de plugins y catálogo en el README
+|/ /  
+* |   37d4ecb Merge feature/s8-rutas-json en develop (rutas de datos unificadas)
+|\ \  
+| * | 28f4d86 S8: no avisar de error si el JSON de un plugin aún no existe (Alertas, Valoraciones, FechaObjetivo, Progreso)
+| * | 067cffb S8: unificar rutas de datos en Application Support/ReadIt (AppDataDirectory) con migración desde Documentos
+|/ /  
+* |   d0f362c Merge feature/s8-list-extension en develop (S8: plugins de lista)
+|\ \  
+| * | 9bc5441 S8: BookListPlugin, punto de extensión de cabecera y filtros de la lista
+|/ /  
+* |   9e08eb9 Merge feature/s8-viewplugin-base en develop (S8: base ViewPlugin)
+|\ \  
+| * | 29b585a S8: ViewPlugin + registro de vistas; Progreso y Temporizador como plugins de vista
+|/ /  
+* |   23e3eed Merge branch 'feature/s7-plugins-adrian' into develop git merge --no-ff feature/s7-plugins-adrian# the commit.
+|\ \  
+| * | 259b59b feat(s7): convertir F4, O2 y O3 en plugins y extraer datos de Book
+|/ /  
+* |   c5c571e Merge branch 'feature/s7-registro-actividad-marian' into develop
+|\ \  
+| * | c2dfde0 fix: scroll en libros para linux e iconos en pestañas
+| * | 41cdebc feat: vistas de actividad en detalle y menu
+| * | 270f39f feat: ActivityLogViewModel con borrado de entradas
+| * | c9d5e7e feat: modelo y storage json de registro de actividad
+|/ /  
+* |   5135127 Merge branch 'feature/s7-reto-anual-marian' into develop
+|\ \  
+| * | b0338c9 feat: vista de reto anual en app y ajustes
+| * | f1ebf67 feat: AnnualChallengeViewModel como DataPlugin
+| * | 41fdfd4 feat: trait RetoAnual y persistencia json
+|/ /  
+* |   a042623 Merge branch 'feature/s7-estadisticas-marian' into develop
+|\ \  
+| * | 76503e4 feat: vista de estadisticas e integracion en app
+| * | b4df46c feat: trait Estadisticas y StatsViewModel
+|/ /  
+* |   60a3eff Merge branch 'feature/s7-O8-O10-OrdenacionYBusqueda' into develop
+|\ \  
+| * | 78e2fcb feat(s7): El sistema de contenido sensible petaba en linux
+| * | a60a4da feat:(s7):Plugins de O8-AlertasDeContenidoSensible y O10-OrdenacionYBusqueda
+|/ /  
+* |   ffeead8 Merge branch 'feature/s7-F3Categorias-sergio' into develop
+|\ \  
+| * | 71cf5b2 fallo de compilacion en macos
+| * |   17109be Merge branch 'develop' into feature/s7-F3Categorias-sergio
+| |\ \  
+| |/ /  
+|/| |   
+* | |   1cfaef5 Merge feature/s7-o7-deseos-carmen into develop
+|\ \ \  
+| * | | 86e6edd feat(s7): refactor ListaDeseos (O7) to DataPlugin
+|/ / /  
+* | |   3f42999 Merge feature/s7-o1-prioridades-carmen into develop
+|\ \ \  
+| * | | 8eebbea feat(s7): refactor Prioridades (O1) to DataPlugin
+|/ / /  
+* | |   58c1005 Merge feature/s7-f2-notas-carmen into develop
+|\ \ \  
+| * | | 301c486 feat: plugin de la funcionalidad obligatoria hecho
+|/ / /  
+| * |   311e6d8 Merge branch 'develop' into feature/s7-F3Categorias-sergio
+| |\ \  
+| |/ /  
+|/| |   
+* | |   96aacc7 Merge branch 'docs/s7-diagrama-caracteristicas-jesus' into develop
+|\ \ \  
+| * | | d0af972 docs(S7): actualizar diagrama de características con SwiftData
+|/ / /  
+* | |   86bbbf1 Merge branch 'feature/s7-plugin-temporizador-jesus' into develop
+|\ \ \  
+| * | | 8d8c641 feat(S7): convertir ReadingTimerViewModel (O4) en FeaturePlugin
+|/ / /  
+| * / 13dd4f3 Plugin de categorias funcional
+|/ /  
+* |   d238d91 Merge branch 'feature/s7-swiftdata-jesus' into develop
+|\ \  
+| * | b3bd596 feat(S7): añadir SwiftDataBookStorageProvider, StorageType y selector multiplataforma
+|/ /  
+* |   55fa678 Merge branch 'feature/s7-plugin-progreso-jesus' into develop
+|\ \  
+| * | eb3e4a3 feat(S7): infraestructura de plugins y ProgressViewModel como DataPlugin
+|/ /  
+* |   1568e4c Merge branch 'feature/o3-recordatorios-adrian' into develop
+|\ \  
+| * | 804d870 feat(O3): implementar recordatorios y restriccion requires FechaObjetivo
+|/ /  
+* |   828a9a2 Merge branch 'feMerge branch 'feature/o2-fecha-objetivo-adrian' into develop ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ .git/MERGE_MSG [unix] (20:18 25/11/2026)                                                                                                       6,1 All "/e/Visual Studio/LPS/bookapp-readit/.git/MERGE_MSG" [unix] 6L, 287B      ature/o2-fecha-objetivo-adrian' into develop ~
+|\ \  
+| * | 41dd9ac feat(O2): aislar y completar fecha objetivo con trait FechaObjetivo
+|/ /  
+* |   bfdb4e4 Merge branch 'feature/f4-valoraciones-adrian' into develop
+|\ \  
+| * | 4abd472 feat(F4): implementar valoraciones y reseñas con trait Valoraciones
+* | |   8be5460 Merge branch 'feature/O8-O10-AlertasYBusqueda-sergio' into develop
+|\ \ \  
+| |/ /  
+|/| |   
+| * | 0feac7b Implementacion de O10-BusquedaYOrdenacion
+| * | 40ebe2b Correccion de errores en las categorias
+| * | 51710f4 Ajustes de categorias en el menu del libro
+| * | 2c69a41 Compilacion supuestamente arreglada en macos y linux.
+| * | 7a79991 Feature implementada Alertas de contenido sensible
+| * | 744a3de Aislamiento de la feature categorias
+|/ /  
+| | * 1de1ec4 feat: implementacion estadisticas
+| |/  
+|/|   
+* |   9e6ac85 merge: integrate feature/listadeseos-carmen into develop
+|\ \  
+| * | d2a45da feat: implement F4 wishlist feature with #if ListaDeseos and SPM trait
+|/ /  
+* | 2dcf94a Cambios en package
+* |   69cff4f merge: resolve merge conflict in Book.swift integrating feature/f2-notas-carmen
+|\ \  
+| * | 6220fc0 feat: complete F2 notes entity and view integration under #if Notas
+* | |   f752769 Merge pull request #1 from uallps/F3-categorias
+|\ \ \  
+| * | | 6eaf295 Revert Compilacion de windows
+| * | | 66515f5 Compilacion de windows
+| * | |   8832daf Merge branch 'develop' of https://github.com/uallps/bookapp-readit into F3-categorias
+| |\ \ \  
+| * | | | 67f3b1f Compilacion en todos los sitemas
+| * | | | 8ef7b40 compilacion en macos y windows
+| * | | |   ead0ead Merge origin/develop into F3-categorias
+| |\ \ \ \  
+| | | |/ /  
+| | |/| |   
+| * | | | dd742f8 ajustes menores del filtro de categorias
+| * | | | 0327b2b Gestion de categorias de los libros Inicial
+| | |_|/  
+| |/| |   
+* | | |   9528ff1 Merge branch 'feature/o5-persistencia-jesus' into develop
+|\ \ \ \  
+| |_|_|/  
+|/| | |   
+| * | | d4e5e86 feat: implementar O5 persistencia local con variabilidad XOR (JSON / CoreData)
+|/ / /  
+* | |   27f3e8f Merge branch 'feature/o4-temporizador-jesus' into develop
+|\ \ \  
+| |_|/  
+|/| |   
+| * | 675332d feat: implementar O4 temporizador de lectura en vivo y actualizar diagrama
+|/ /  
+* | efc277b fix: aislar priority en libros de ejemplo con #if Prioridades
+* |   4528d6e Merge branch 'feature/prioridad-carmen' into develop
+|\ \  
+| * | ed85627 fix: restaurar BookListViewModel y corregir casos de Priority
+| * | 613fee2 Funcion Opcional Prioridad
+| |/  
+* |   29f5fa5 Merge branch 'feature/f1-progreso-jesus' into develop
+|\ \  
+| |/  
+|/|   
+| * 883263d feat: implementar F1 progreso, navegacion y persistencia
+| * ced74e8 feat: implementar F1 progreso en detalle y listado
+|/  
+* 60788c4 Cambios minimos de clases
+* b217447 Configuración incial del Readme
+* e7afdb3 Creacion de la carpeta Carpeta Docs para guardar documentos y diagramas
+* 253ac7f Estructura basica sesion 6
+| * a26d3ee Implementación exitosa del BookViewModel multiplataforma
+| * 4d97da6 WIP: Modelos base provisionales pendientes de revisión
+|/  
+* 4ff5cc0 Estructura inicial MVVM, modelos base y diagramas
+* 5802fa9 Initial commit

@@ -1,0 +1,54 @@
+== book-progress
+[{"bookId":"2DD31FD6-947B-4678-9C36-36A231B333A0","currentPage":331,"totalPages":660},{"bookId":"43448905-7A39-4E1A-BD22-FE0EF6FCDCC2","currentPage":662,"totalPages":331},{"bookId":"12221F8E-2302-448D-8612-EC1B0604FD62","currentPage":331,"totalPages":662}]
+== book-notes
+[
+  {
+    "bookId" : "2DD31FD6-947B-4678-9C36-36A231B333A0",
+    "notes" : [
+      {
+        "dateAdded" : 819756694.179092,
+        "id" : "8F11B099-BDD6-4A01-B708-4B12C713A5EF",
+        "page" : 120,
+        "text" : "El viento es el nombre que lo cambia todo"
+      }
+    ]
+  }
+]
+== book-categories
+[{"bookId":"2DD31FD6-947B-4678-9C36-36A231B333A0","categories":["Fantasia"]}]
+== book-ratings
+[
+  {
+    "bookId" : "2DD31FD6-947B-4678-9C36-36A231B333A0",
+    "rating" : {
+      "stars" : 5,
+      "review" : "Una historia preciosa, con un ritmo lento al principio"
+    }
+  }
+]
+== book-priorities
+[
+  {
+    "bookId" : "2DD31FD6-947B-4678-9C36-36A231B333A0",
+    "priority" : "Alta"
+  }
+]
+== book-wishlist
+[
+  {
+    "bookId" : "2DD31FD6-947B-4678-9C36-36A231B333A0"
+  }
+]
+== book-alerts
+[{"hasSensitiveContent":true,"bookId":"2DD31FD6-947B-4678-9C36-36A231B333A0"}]
+== book-due-dates
+[
+  {
+    "bookId" : "2DD31FD6-947B-4678-9C36-36A231B333A0",
+    "date" : 820361562.0700258
+  }
+]
+== book-activity
+
+== annual-challenge
+

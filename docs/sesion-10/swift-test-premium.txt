@@ -1,0 +1,326 @@
+warning: 'swiftopenui': prohibited flag(s): -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -mfpmath=sse, -msse, -msse2, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread, -pthread
+Building for debugging...
+[Computing dependencies]
+[Provisioning 1 / 38]
+[Pre-planning 1 / 942]
+[Planning deferred tasks]
+[Constructing 1650 / 2017]
+[2 / 15] ReadIt
+[3 / 12] ReadIt
+[8 / 17] ReadIt
+[8 / 18] ReadIt
+[13 / 21] ReadIt
+[16 / 23] ReadIt
+[16 / 23] ReadItTests-product
+[18 / 25] ReadItTests-product
+macro expansion @Test:21:17: warning: cannot convert '@MainActor @Sendable (Priority, (text: String, color: Color)) async throws -> Void' to '@concurrent @Sendable (Priority, (String, Color)) async throws -> Void' because crossing of an isolation boundary requires parameter and result types to conform to 'Sendable' protocol; this is an error in the Swift 6 language mode
+`- /mnt/c/Users/jesus/Downloads/LPS/bookapp-readit/ReadItTests/FeatureTests.swift:263:6: note: expanded code originates here
+254 | @Suite("Característica O1: Prioridades")
+255 | struct PrioritiesFeatureTests {
+256 |     @Test("Cada prioridad tiene su texto y su color", arguments: zip(
+    |     |- note: in expansion of macro 'Test' on instance method 'priorityTextAndColor(priority:expected:)' here
+    |     `- note: in expansion of macro 'Test' on instance method 'priorityTextAndColor(priority:expected:)' here
+257 |         [Priority.low, .medium, .high],
+258 |         [("Baja", Color.green), ("Media", Color.yellow), ("Alta", Color.red)]
+    :
+261 |         #expect(priority.rawValue == expected.text)
+262 |         #expect(priority.color == expected.color)
+263 |     }
+    +--- macro expansion @Test -----------------------------------------
+    |19 |     )},sourceBounds: Testing.__SourceBounds(__uncheckedLowerBound: Testing.SourceLocation(__uncheckedFileID: "ReadItTests/FeatureTests.swift", filePath: "/mnt/c/Users/jesus/Downloads/LPS/bookapp-readit/ReadItTests/FeatureTests.swift", line: 256, column: 6), upperBound: (263, 6)),
+    |20 |   parameters: [(firstName: "priority",secondName: nil,type: (Priority).self),(firstName: "expected",secondName: nil,type: ((text: String, color: Color)).self)],
+    |21 |   testFunction: $s11ReadItTests017PrioritiesFeatureC0V20priorityTextAndColor4TestfMp_16f959e5c7da7484c7fMu_
+    |   |                 |- warning: cannot convert '@MainActor @Sendable (Priority, (text: String, color: Color)) async throws -> Void' to '@concurrent @Sendable (Priority, (String, Color)) async throws -> Void' because crossing of an isolation boundary requires parameter and result types to conform to 'Sendable' protocol; this is an error in the Swift 6 language mode
+    |   |                 `- note: type 'Color' does not conform to 'Sendable' protocol
+    |22 | )
+    |23 | }
+    +-------------------------------------------------------------------
+264 | }
+265 | #endif
+[21 / 26] ReadItTests-product
+[25 / 32] ReadItTests-test-runner
+[30 / 30] ReadItTests-test-runner
+Build complete! (10.73 secs)
+Test Suite 'All tests' started at 2026-12-23 23:47:48.330
+Test Suite 'Debug-linux-x86_64.xctest' started at 2026-12-23 23:47:48.332
+Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-23 23:47:48.332
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'All tests' passed at 2026-12-23 23:47:48.332
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.4.2 (288a2328ff84644)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite "Característica O4: Temporizador de lectura" started.
+◇ Suite "Característica F2: Notas y citas" started.
+◇ Suite "Almacenamiento: JSONStorageProvider" started.
+◇ Suite "Característica O10: Búsqueda y ordenación" started.
+◇ Suite "Característica O8: Alertas de contenido" started.
+◇ Suite "Modelo: Book y ReadingState" started.
+◇ Suite "Característica O1: Prioridades" started.
+◇ Suite "Característica O11: servicio de Open Library" started.
+◇ Suite "Característica O7: Lista de deseos" started.
+◇ Suite "Característica F3: Categorías" started.
+◇ Suite "Característica O9: Registro de actividad" started.
+◇ Suite "Característica O2: Fecha objetivo" started.
+◇ Suite "Característica O6: Reto anual" started.
+◇ Suite "Característica O11: Datos por ISBN" started.
+◇ Suite "Ajustes: AppConfig" started.
+◇ Suite "Característica F5: Estadísticas" started.
+◇ Suite "Característica O3: Recordatorios" started.
+◇ Suite "Integración: borrado en cascada por cada DataPlugin" started.
+◇ Suite "Registro: manifiesto de plugins (Sesión 11)" started.
+◇ Suite "ViewModel: BookListViewModel" started.
+◇ Suite "Característica F4: Valoraciones y reseñas" started.
+◇ Test "Guardar notas de un libro permite recuperarlas con su página" started.
+◇ Test "Guardar una sesión suma los segundos al total acumulado y reinicia el cronómetro" started.
+◇ Test "Borrar una nota elimina solo la nota seleccionada" started.
+◇ Test "Los libros guardados en una carpeta temporal se leen idénticos" started.
+◇ Test "Editar una nota modifica su texto y página" started.
+◇ Test "Activar y desactivar alerta de contenido sensible" started.
+◇ Test "Busca por título o autor y ordena alfabéticamente" started.
+◇ Test "Un código 500 lanza badStatus(500)" started.
+◇ Test "Cargar cuando todavía no existe el fichero lanza un error" started.
+◇ Test "Un libro nuevo está pendiente y sin autor por defecto" started.
+◇ Test "Un libro sin autor también se guarda y lee igual en JSON" started.
+◇ Test "normalize acepta ISBN-13 con guiones y espacios" started.
+◇ Test "Un JSON antiguo sin estado ni id se decodifica con estado pendiente" started.
+◇ Test "Dos libros creados por separado tienen identificadores distintos" started.
+◇ Test "Las portadas con identificadores no positivos se ignoran" started.
+◇ Suite "Característica F1: Progreso" started.
+◇ Test "normalize rechaza formatos y dígitos de control inválidos" started.
+◇ Test "Si falla la petición de un autor, el libro se devuelve igualmente" started.
+◇ Test "Cada prioridad tiene su texto y su color" started.
+◇ Test "Un ISBN inválido lanza invalidISBN sin llamar a la red" started.
+◇ Test "Una respuesta 200 válida decodifica libro, autor y portada" started.
+◇ Test "Texto guardado y etiqueta visible de cada estado" started.
+◇ Test "Un código 404 lanza notFound" started.
+◇ Test "Un JSON inválido o un título vacío lanzan invalidResponse" started.
+◇ Test "Registrar lecturas en días consecutivos calcula la racha y los días activos" started.
+◇ Test "Borrar una categoría globalmente la elimina de todos los libros y limpia el filtro" started.
+◇ Test "normalize acepta ISBN-10 válido con dígito de control y X" started.
+◇ Test "Un error del cliente HTTP lanza network" started.
+◇ Test "Una búsqueda con ISBN inválido muestra un error" started.
+◇ Test "Normalizar categorías recorta espacios y evita duplicados sin distinguir mayúsculas" started.
+◇ Test "La información cargada se recupera del almacenamiento" started.
+◇ Test "Un error de red muestra un mensaje de conexión" started.
+◇ Test "Un ISBN no encontrado muestra el mensaje correspondiente" started.
+◇ Test "Aplicar los datos ISBN actualiza el título y el autor" started.
+◇ Test "Un libro completo se codifica y decodifica en JSON sin perder datos" started.
+◇ Test "setTargetBooks limita el rango válido entre 1 y 500" started.
+◇ Test "Una búsqueda repetida utiliza la información almacenada en caché" started.
+◇ Test "Establecer y quitar fecha objetivo de un libro" started.
+◇ Test "buildSummary cuenta estados y porcentajes correctamente" started.
+◇ Test "Una búsqueda correcta muestra los datos encontrados" started.
+◇ Test "Añadir una categoría sin libro asociado la incluye en el catálogo y soporta renombrar y borrar" started.
+◇ Test "Los ajustes se conservan al crear un nuevo AppConfig sobre los mismos UserDefaults" started.
+◇ Test "Filtrar por categoría devuelve solo los libros etiquetados con ella" started.
+◇ Test "Renombrar una categoría la actualiza en todos los libros, evita duplicados y actualiza el filtro" started.
+◇ Test "Con showOnlyWishlist activo solo pasan los libros en la lista de deseos" started.
+◇ Test "Estadísticas (F5): borrar un libro actualiza la caché de libros" started.
+◇ Test "Categorías (F3): borrar un libro elimina sus categorías" started.
+◇ Test "Fecha objetivo (O2): borrar un libro elimina su fecha límite" started.
+◇ Test "Si ningún plugin requiere a otro, se crean en el orden del manifiesto" started.
+◇ Test "Prioridades (O1): borrar un libro elimina su prioridad" started.
+◇ Test "Lista de deseos (O7): borrar un libro lo quita de la lista de deseos" started.
+◇ Test "urgentBooks detecta libros sin terminar con fecha próxima o vencida" started.
+◇ Test "Datos por ISBN (O11): borrar un libro elimina su información ISBN" started.
+◇ Test "Los requeridos se crean antes, aunque el manifiesto los nombre después" started.
+◇ Test "Un manifiesto vacío no crea ningún plugin" started.
+◇ Test "Un plugin sin el que requiere hace que el producto no sea válido, y no se crea nada" started.
+◇ Test "Valoraciones (F4): borrar un libro elimina su valoración y reseña" started.
+◇ Test "El manifiesto de este producto es válido y crea un plugin por característica" started.
+◇ Test "Notas (F2): borrar un libro elimina sus notas" started.
+◇ Test "Progreso (F1): borrar un libro elimina su progreso" started.
+◇ Test "Reto anual (O6): borrar un libro actualiza el recuento de libros terminados" started.
+◇ Test "Un tipo repetido en el manifiesto se crea una sola vez" started.
+◇ Test "Registro de actividad (O9): borrar un libro elimina sus entradas de actividad" started.
+◇ Test "Alertas de contenido (O8): borrar un libro elimina su alerta" started.
+◇ Test "Dos plugins que se requieren entre sí no se pueden crear" started.
+◇ Test "El mensaje del error dice qué plugin falta" started.
+◇ Test case passing 2 arguments priority → .high, expected → ("Alta", SwiftOpenUI.Color(red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0)) to "Cada prioridad tiene su texto y su color" started.
+◇ Test case passing 2 arguments state → .pending, expected → ("Pendiente", "Pendiente") to "Texto guardado y etiqueta visible de cada estado" started.
+◇ Test case passing 2 arguments priority → .medium, expected → ("Media", SwiftOpenUI.Color(red: 1.0, green: 0.8, blue: 0.0, alpha: 1.0)) to "Cada prioridad tiene su texto y su color" started.
+◇ Test case passing 2 arguments state → .finished, expected → ("Terminado", "Leído") to "Texto guardado y etiqueta visible de cada estado" started.
+◇ Test case passing 2 arguments priority → .low, expected → ("Baja", SwiftOpenUI.Color(red: 0.0, green: 0.667, blue: 0.0, alpha: 1.0)) to "Cada prioridad tiene su texto y su color" started.
+◇ Test case passing 2 arguments state → .reading, expected → ("Leyendo", "Leyendo") to "Texto guardado y etiqueta visible de cada estado" started.
+◇ Test "Cada cambio en el ViewModel se guarda en el proveedor de almacenamiento" started.
+◇ Test "Al cargar, un libro guardado sin título pasa a llamarse «Sin título»" started.
+◇ Test "Al cargar, los libros guardados sustituyen a los de ejemplo" started.
+◇ Test "Si la carga falla, se conservan los libros de ejemplo sin cerrarse" started.
+◇ Test "Al salir del detalle, un libro recién añadido con título se queda, sin espacios sobrantes" started.
+◇ Test "Solo carga del almacenamiento la primera vez" started.
+◇ Test "Al salir del detalle, un libro recién añadido sin título se descarta" started.
+◇ Test "Al salir del detalle, un libro que ya existía y se queda sin título recupera el anterior" started.
+◇ Test "Operar con un id inexistente no cambia la lista" started.
+◇ Test "Al borrar un libro se avisa a los DataPlugin antes y después en orden" started.
+◇ Test "Editar un libro modifica solo ese libro y deja intactos los demás" started.
+◇ Test "BookRating indica si tiene valoración y guarda estrellas y reseña" started.
+◇ Test "Cambiar estado actualiza el libro al estado indicado" started.
+◇ Test "Borrar elimina el libro de la lista" started.
+◇ Test "Sin un total válido no hay porcentaje: total 0 o más páginas leídas que el total" started.
+◇ Test "El porcentaje de progreso calcula bien 0, avance parcial y libro completado" started.
+◇ Test case passing 1 argument targetState → .pending to "Cambiar estado actualiza el libro al estado indicado" started.
+◇ Test case passing 1 argument targetState → .reading to "Cambiar estado actualiza el libro al estado indicado" started.
+◇ Test case passing 1 argument targetState → .finished to "Cambiar estado actualiza el libro al estado indicado" started.
+◇ Test "Añadir añade un libro pendiente al final y devuelve su id" started.
+✔ Test "Guardar notas de un libro permite recuperarlas con su página" passed after 0.004 seconds.
+✔ Test "Los libros guardados en una carpeta temporal se leen idénticos" passed after 0.005 seconds.
+✔ Test "Borrar una nota elimina solo la nota seleccionada" passed after 0.005 seconds.
+✔ Test "Editar una nota modifica su texto y página" passed after 0.005 seconds.
+✔ Suite "Característica F2: Notas y citas" passed after 0.006 seconds.
+✔ Test "Las portadas con identificadores no positivos se ignoran" passed after 0.009 seconds.
+✔ Test "Una respuesta 200 válida decodifica libro, autor y portada" passed after 0.009 seconds.
+✔ Test "Borrar una categoría globalmente la elimina de todos los libros y limpia el filtro" passed after 0.010 seconds.
+✔ Test "Si falla la petición de un autor, el libro se devuelve igualmente" passed after 0.010 seconds.
+✔ Test "Registrar lecturas en días consecutivos calcula la racha y los días activos" passed after 0.012 seconds.
+✔ Suite "Característica O9: Registro de actividad" passed after 0.013 seconds.
+✔ Test "Una búsqueda con ISBN inválido muestra un error" passed after 0.012 seconds.
+✔ Test "Un error de red muestra un mensaje de conexión" passed after 0.012 seconds.
+✔ Test "Activar y desactivar alerta de contenido sensible" passed after 0.014 seconds.
+✔ Suite "Característica O8: Alertas de contenido" passed after 0.014 seconds.
+✔ Test "La información cargada se recupera del almacenamiento" passed after 0.013 seconds.
+✔ Test "Un ISBN no encontrado muestra el mensaje correspondiente" passed after 0.013 seconds.
+✔ Test "Una búsqueda repetida utiliza la información almacenada en caché" passed after 0.014 seconds.
+✔ Test "Añadir una categoría sin libro asociado la incluye en el catálogo y soporta renombrar y borrar" passed after 0.014 seconds.
+✔ Test "setTargetBooks limita el rango válido entre 1 y 500" passed after 0.014 seconds.
+✔ Suite "Característica O6: Reto anual" passed after 0.016 seconds.
+✔ Test "Establecer y quitar fecha objetivo de un libro" passed after 0.015 seconds.
+✔ Suite "Característica O2: Fecha objetivo" passed after 0.017 seconds.
+✔ Test "Una búsqueda correcta muestra los datos encontrados" passed after 0.015 seconds.
+✔ Test "Filtrar por categoría devuelve solo los libros etiquetados con ella" passed after 0.016 seconds.
+✔ Test "Renombrar una categoría la actualiza en todos los libros, evita duplicados y actualiza el filtro" passed after 0.016 seconds.
+✔ Test "Con showOnlyWishlist activo solo pasan los libros en la lista de deseos" passed after 0.017 seconds.
+✔ Suite "Característica O7: Lista de deseos" passed after 0.018 seconds.
+Plugin registrado: Categorías
+Categorías: borradas las categorías de «Categorizado»
+Categorías: el libro E991A39B-0D1A-4B90-B41D-921D1B7A333C ya no existe
+✔ Test "Categorías (F3): borrar un libro elimina sus categorías" passed after 0.017 seconds.
+Plugin registrado: Estadísticas
+Estadísticas: recalculando estadísticas tras eliminar «Terminado»
+Estadísticas: el libro 1655A482-BC3F-4DEC-A42B-7F507D65FA21 ya no existe
+✔ Test "Estadísticas (F5): borrar un libro actualiza la caché de libros" passed after 0.018 seconds.
+Plugin registrado: Fecha objetivo
+Fecha objetivo: borrada la fecha objetivo de «Con fecha»
+Fecha objetivo: el libro CD4F4522-9D6A-46A9-BDC7-337CC83AC714 ya no existe
+✔ Test "Fecha objetivo (O2): borrar un libro elimina su fecha límite" passed after 0.018 seconds.
+Plugin registrado: Lista de deseos
+Lista de deseos: eliminado de la lista de deseos «Deseado»
+Lista de deseos: el libro F0429FDF-0E99-49AD-AC8A-437507321117 ya no existe
+✔ Test "Lista de deseos (O7): borrar un libro lo quita de la lista de deseos" passed after 0.019 seconds.
+Plugin registrado: Prioridad de lectura
+Prioridad de lectura: borrada la prioridad de «Urgente»
+Prioridad de lectura: el libro 07FDC552-14D7-474C-9807-1DDF460C5195 ya no existe
+✔ Test "Prioridades (O1): borrar un libro elimina su prioridad" passed after 0.019 seconds.
+Plugin registrado: Datos por ISBN
+✔ Test "Datos por ISBN (O11): borrar un libro elimina su información ISBN" passed after 0.020 seconds.
+Plugin registrado: Valoraciones y reseñas
+Valoraciones y reseñas: borrada la valoración de «Valorado»
+Valoraciones y reseñas: el libro B0130B75-64C7-45EE-A62E-DAD9EF542BAC ya no existe
+✔ Test "Valoraciones (F4): borrar un libro elimina su valoración y reseña" passed after 0.020 seconds.
+Plugin registrado: Notas y citas
+Notas y citas: borradas las notas de «Con notas»
+Notas y citas: el libro 2B94B562-5CDF-4079-AA08-C8C93E00AD81 ya no existe
+✔ Test "Notas (F2): borrar un libro elimina sus notas" passed after 0.021 seconds.
+Plugin registrado: Progreso de lectura
+Progreso de lectura: borrado el progreso de «A borrar»
+Progreso de lectura: el libro B364ECDC-DEA3-4C69-870A-127C139E9804 ya no existe
+✔ Test "Progreso (F1): borrar un libro elimina su progreso" passed after 0.021 seconds.
+Plugin registrado: Alertas de contenido
+Alertas de contenido: borrada la alerta de contenido de «Sensible»
+Alertas de contenido: el libro 639FAB55-D68B-4F24-808A-9A0BE005F60C ya no existe
+✔ Test "Alertas de contenido (O8): borrar un libro elimina su alerta" passed after 0.021 seconds.
+Plugin registrado: Registro de actividad
+Registro de actividad: eliminada actividad de «Con actividad»
+Registro de actividad: el libro A6EACC20-DA4A-4264-965C-29A86376680D ya no existe
+✔ Test "Registro de actividad (O9): borrar un libro elimina sus entradas de actividad" passed after 0.022 seconds.
+No se han cargado libros: SimulatedError()
+✔ Test "Al cargar, los libros guardados sustituyen a los de ejemplo" passed after 0.021 seconds.
+✔ Test "Si la carga falla, se conservan los libros de ejemplo sin cerrarse" passed after 0.021 seconds.
+✔ Test "Al salir del detalle, un libro recién añadido con título se queda, sin espacios sobrantes" passed after 0.021 seconds.
+✔ Test "Solo carga del almacenamiento la primera vez" passed after 0.022 seconds.
+✔ Test "Al salir del detalle, un libro recién añadido sin título se descarta" passed after 0.022 seconds.
+✔ Test "Al salir del detalle, un libro que ya existía y se queda sin título recupera el anterior" passed after 0.022 seconds.
+✔ Test "Editar un libro modifica solo ese libro y deja intactos los demás" passed after 0.022 seconds.
+✔ Test "Operar con un id inexistente no cambia la lista" passed after 0.022 seconds.
+Plugin registrado: Plugin Espía
+✔ Test "BookRating indica si tiene valoración y guarda estrellas y reseña" passed after 0.023 seconds.
+✔ Test "Borrar elimina el libro de la lista" passed after 0.022 seconds.
+✔ Suite "Característica F4: Valoraciones y reseñas" passed after 0.026 seconds.
+✔ Test "Al borrar un libro se avisa a los DataPlugin antes y después en orden" passed after 0.023 seconds.
+✔ Test "Al cargar, un libro guardado sin título pasa a llamarse «Sin título»" passed after 0.023 seconds.
+✔ Test "Cambiar estado actualiza el libro al estado indicado" with 3 test cases passed after 0.023 seconds.
+✔ Test "urgentBooks detecta libros sin terminar con fecha próxima o vencida" passed after 0.026 seconds.
+✔ Test "Un código 500 lanza badStatus(500)" passed after 0.027 seconds.
+✔ Test "Añadir añade un libro pendiente al final y devuelve su id" passed after 0.023 seconds.
+✔ Test "Un ISBN inválido lanza invalidISBN sin llamar a la red" passed after 0.027 seconds.
+✔ Test "Un código 404 lanza notFound" passed after 0.026 seconds.
+✔ Suite "Característica O3: Recordatorios" passed after 0.027 seconds.
+✔ Test "Cargar cuando todavía no existe el fichero lanza un error" passed after 0.027 seconds.
+✔ Suite "Almacenamiento: JSONStorageProvider" passed after 0.028 seconds.
+✔ Test "Un error del cliente HTTP lanza network" passed after 0.026 seconds.
+✔ Test "Un JSON inválido o un título vacío lanzan invalidResponse" passed after 0.040 seconds.
+Plugin registrado: Otro
+Plugin registrado: Base
+Plugin registrado: Base
+Plugin registrado: Extra
+Plugin registrado: Base
+Plugin registrado: Progreso de lectura
+Plugin registrado: Búsqueda y ordenación
+Plugin registrado: Datos por ISBN
+Plugin registrado: Categorías
+Plugin registrado: Temporizador de lectura
+Plugin registrado: Notas y citas
+Plugin registrado: Prioridad de lectura
+Plugin registrado: Lista de deseos
+Plugin registrado: Alertas de contenido
+Plugin registrado: Estadísticas
+Plugin registrado: Reto anual
+Plugin registrado: Registro de actividad
+Plugin registrado: Valoraciones y reseñas
+Plugin registrado: Fecha objetivo
+Plugin registrado: Recordatorios
+✔ Test "Un libro sin autor también se guarda y lee igual en JSON" passed after 0.074 seconds.
+✔ Test "Dos libros creados por separado tienen identificadores distintos" passed after 0.073 seconds.
+✔ Test "normalize acepta ISBN-13 con guiones y espacios" passed after 0.073 seconds.
+✔ Test "Normalizar categorías recorta espacios y evita duplicados sin distinguir mayúsculas" passed after 0.073 seconds.
+✔ Test "Un JSON antiguo sin estado ni id se decodifica con estado pendiente" passed after 0.073 seconds.
+✔ Test "Un libro nuevo está pendiente y sin autor por defecto" passed after 0.074 seconds.
+✔ Test "Guardar una sesión suma los segundos al total acumulado y reinicia el cronómetro" passed after 0.074 seconds.
+✔ Test "Busca por título o autor y ordena alfabéticamente" passed after 0.074 seconds.
+✔ Test "buildSummary cuenta estados y porcentajes correctamente" passed after 0.073 seconds.
+✔ Test "Texto guardado y etiqueta visible de cada estado" with 3 test cases passed after 0.074 seconds.
+✔ Test "Aplicar los datos ISBN actualiza el título y el autor" passed after 0.073 seconds.
+✔ Test "Un libro completo se codifica y decodifica en JSON sin perder datos" passed after 0.073 seconds.
+✔ Test "normalize acepta ISBN-10 válido con dígito de control y X" passed after 0.073 seconds.
+✔ Test "Los ajustes se conservan al crear un nuevo AppConfig sobre los mismos UserDefaults" passed after 0.073 seconds.
+✔ Test "Un plugin sin el que requiere hace que el producto no sea válido, y no se crea nada" passed after 0.073 seconds.
+✔ Test "Cada prioridad tiene su texto y su color" with 3 test cases passed after 0.074 seconds.
+✔ Test "Los requeridos se crean antes, aunque el manifiesto los nombre después" passed after 0.073 seconds.
+✔ Suite "Característica F3: Categorías" passed after 0.075 seconds.
+✔ Suite "Ajustes: AppConfig" passed after 0.075 seconds.
+✔ Suite "Característica O4: Temporizador de lectura" passed after 0.075 seconds.
+✔ Test "Un tipo repetido en el manifiesto se crea una sola vez" passed after 0.072 seconds.
+✔ Suite "Característica O11: Datos por ISBN" passed after 0.075 seconds.
+✔ Test "Si ningún plugin requiere a otro, se crean en el orden del manifiesto" passed after 0.073 seconds.
+✔ Suite "Característica O10: Búsqueda y ordenación" passed after 0.075 seconds.
+✔ Test "normalize rechaza formatos y dígitos de control inválidos" passed after 0.073 seconds.
+✔ Suite "Modelo: Book y ReadingState" passed after 0.075 seconds.
+✔ Suite "Característica F5: Estadísticas" passed after 0.075 seconds.
+✔ Suite "Característica O1: Prioridades" passed after 0.075 seconds.
+✔ Suite "Característica O11: servicio de Open Library" passed after 0.075 seconds.
+Plugin registrado: Reto anual
+Reto anual: recalculando progreso del reto anual tras eliminar «Leído 1»
+Reto anual: el libro E89E374F-14E6-46AF-A909-FBA4B76E1BF3 ya no existe
+✔ Test "El manifiesto de este producto es válido y crea un plugin por característica" passed after 0.076 seconds.
+✔ Test "Reto anual (O6): borrar un libro actualiza el recuento de libros terminados" passed after 0.077 seconds.
+✔ Test "Un manifiesto vacío no crea ningún plugin" passed after 0.077 seconds.
+✔ Test "El porcentaje de progreso calcula bien 0, avance parcial y libro completado" passed after 0.075 seconds.
+✔ Test "Sin un total válido no hay porcentaje: total 0 o más páginas leídas que el total" passed after 0.075 seconds.
+✔ Test "Dos plugins que se requieren entre sí no se pueden crear" passed after 0.076 seconds.
+✔ Test "El mensaje del error dice qué plugin falta" passed after 0.076 seconds.
+✔ Suite "Característica F1: Progreso" passed after 0.078 seconds.
+✔ Suite "Registro: manifiesto de plugins (Sesión 11)" passed after 0.079 seconds.
+✔ Suite "Integración: borrado en cascada por cada DataPlugin" passed after 0.079 seconds.
+✔ Test "Cada cambio en el ViewModel se guarda en el proveedor de almacenamiento" passed after 0.140 seconds.
+✔ Suite "ViewModel: BookListViewModel" passed after 0.143 seconds.
+✔ Test run with 82 tests in 22 suites passed after 0.144 seconds.
