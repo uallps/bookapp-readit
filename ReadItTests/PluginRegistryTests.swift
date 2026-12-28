@@ -134,4 +134,41 @@ struct PluginRegistryTests {
 
         #expect(registry.plugins.count == PluginManifest.plugins.count)
     }
+
+    #if Recordatorios && FechaObjetivo
+@Suite("Característica O3: restricción requiere")
+struct RemindersRequirementTests {
+    @Test("Cargar Recordatorios sin Fecha objetivo lanza missingRequirement")
+    func remindersWithoutDueDateThrows() {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let registry = PluginRegistry()
+
+        #expect(throws: PluginError.missingRequirement(
+            plugin: "RemindersViewModel",
+            requires: "DueDateViewModel"
+        )) {
+            try registry.load([RemindersViewModel.self], config: config)
+        }
+        #expect(registry.plugins.isEmpty)
+    }
+
+    @Test("Cargar Recordatorios antes que Fecha objetivo crea primero Fecha objetivo y lo inyecta")
+    func remindersCreatesDueDateFirst() throws {
+        let (config, defaults, suite) = makeTestConfig()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let registry = PluginRegistry()
+
+        try registry.load([RemindersViewModel.self, DueDateViewModel.self], config: config)
+
+        let dueDates = try #require(registry.plugin(DueDateViewModel.self))
+        let reminders = try #require(registry.plugin(RemindersViewModel.self))
+
+        #expect(registry.plugins.count == 2)
+        #expect(registry.plugins.first === dueDates)
+        #expect(registry.plugins.last === reminders)
+        #expect(reminders.dueDateVM === dueDates)
+    }
+}
+#endif
 }

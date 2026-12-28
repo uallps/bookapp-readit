@@ -68,6 +68,10 @@ enum PluginManifest {
         plugins.append(DueDateViewModel.self)
 #endif
 
+#if Recordatorios && !FechaObjetivo
+#error("Producto no válido: Recordatorios requiere FechaObjetivo")
+#endif
+
 #if Recordatorios && FechaObjetivo
         plugins.append(RemindersViewModel.self)
 #endif

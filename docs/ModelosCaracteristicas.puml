@@ -31,7 +31,7 @@ class "Valoraciones (F4)\n[Adrián]" as F4 <<Opcional>>
 class "Estadísticas (F5)\n[Marian]" as F5 <<Opcional>>
 
 ' ==========================================
-' ORIGINALES (O1 - O10 del grupo ReadIT)
+' ORIGINALES (O1 - O11 del grupo ReadIT)
 ' ==========================================
 class "Prioridad Lectura (O1)\n[Carmen]" as O1 <<Opcional>>
 class "Fecha Objetivo (O2)\n[Adrián]" as O2 <<Opcional>>
@@ -43,6 +43,7 @@ class "Lista de Deseos (O7)\n[Carmen]" as O7 <<Opcional>>
 class "Alertas Contenido (O8)\n[Sergio]" as O8 <<Opcional>>
 class "Registro Actividad (O9)\n[Marian]" as O9 <<Opcional>>
 class "Búsqueda y Orden (O10)\n[Sergio]" as O10 <<Opcional>>
+class "Datos por ISBN (O11)\n[Todos]" as O11 <<Opcional>>
 
 ' Variabilidad técnica de la Persistencia
 class "JSON" as JSON <<XOR>>
@@ -72,6 +73,7 @@ Root o-- O7
 Root o-- O8
 Root o-- O9
 Root o-- O10
+Root o-- O11
 
 O5 *-- JSON
 O5 *-- SwiftData
