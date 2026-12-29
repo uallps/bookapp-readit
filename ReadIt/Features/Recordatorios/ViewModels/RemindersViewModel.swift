@@ -15,10 +15,7 @@ final class RemindersViewModel: FeaturePlugin {
     // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
 
     static var category: PluginCategory { .planning }
-
-    // Pendiente (Adrián): declarar `static var requires` con el plugin de Fecha objetivo, para que
-    // el registro compruebe la restricción y lo cree antes. Mientras tanto funciona porque en el
-    // manifiesto Fecha objetivo va antes que Recordatorios.
+    static var requires: [FeaturePlugin.Type] { [DueDateViewModel.self] }
 
     /// Recordatorios necesita el plugin de Fecha objetivo: se lo pide al registro, no a la app.
     convenience init(context: PluginContext) {
