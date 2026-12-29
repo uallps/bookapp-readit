@@ -12,9 +12,6 @@ final class RemindersViewModel: FeaturePlugin {
     /// Las fechas objetivo (O2), de las que dependen los avisos. O3 ya exige O2 para compilar.
     @ObservationIgnored let dueDateVM: DueDateViewModel
 
-    // Pendiente (Adrián): declarar `static var requires` con el plugin de Fecha objetivo, para que
-    // el registro compruebe la restricción y lo cree antes. Mientras tanto funciona porque en el
-    // manifiesto Fecha objetivo va antes que Recordatorios.
     // MARK: - Sesión 11: lo que usa el registro al cargar el manifiesto
 
     static var category: PluginCategory { .planning }
