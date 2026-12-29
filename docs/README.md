@@ -11,9 +11,9 @@ Aquí está, sesión a sesión, la prueba de que cada entrega funciona: capturas
 | 8 | Plugins de vista: fila, detalle y Ajustes | ✅ | [sesion-08](sesion-08/) |
 | 9 | Productos en CI, release y avisos en Discord | ✅ | [sesion-09](sesion-09/) |
 | 10 | Pruebas automáticas y PR protegidas | ✅ · ⏳ Xcode | [sesion-10](sesion-10/) |
-| 11 | Manifiesto, «requiere» y datos por ISBN | ⏳ | — |
+| 11 | Manifiesto, «requiere» y datos por ISBN | ✅ · ⏳ macOS | [sesion-11](sesion-11/) |
 
-⏳ = falta la parte que solo se puede sacar en un Mac (Xcode y SwiftData), o el trabajo de la sesión 11 que está en curso.
+⏳ = falta la parte que solo se puede sacar en un Mac (Xcode y SwiftData).
 
 Otros documentos de esta carpeta:
 - [`diagrama_caracteristicas.png`](diagrama_caracteristicas.png): modelo de características (fuente: `ModelosCaracteristicas.puml`).
