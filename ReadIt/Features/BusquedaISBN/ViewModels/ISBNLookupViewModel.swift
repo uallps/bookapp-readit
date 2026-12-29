@@ -2,10 +2,9 @@
 #if BusquedaISBN
 import Foundation
 import Observation
-import SwiftUI
 
 @Observable
-final class ISBNLookupViewModel: FeaturePlugin, ViewPlugin, DataPlugin {
+final class ISBNLookupViewModel: DataPlugin {
 
     enum LookupState: Equatable {
         case idle
@@ -18,7 +17,7 @@ final class ISBNLookupViewModel: FeaturePlugin, ViewPlugin, DataPlugin {
 
     static var category: PluginCategory { .bookDetails }
 
-    @ObservationIgnored private let config: AppConfig
+    @ObservationIgnored let config: AppConfig
     @ObservationIgnored private let service: any ISBNLookupService
     @ObservationIgnored private let storage: any ISBNStorageProvider
 
@@ -79,10 +78,6 @@ final class ISBNLookupViewModel: FeaturePlugin, ViewPlugin, DataPlugin {
         self.storage = storage
         self.context = context
         self.injectedLibrary = library
-    }
-
-    var isEnabled: Bool {
-        config.enableISBNLookup
     }
 
     func state(for bookId: UUID) -> LookupState {
@@ -208,22 +203,6 @@ final class ISBNLookupViewModel: FeaturePlugin, ViewPlugin, DataPlugin {
 
     func didDeleteBook(id: UUID) {
         states.removeValue(forKey: id)
-    }
-
-    func bookDetailView(for book: Book) -> EmptyView {
-        EmptyView()
-    }
-
-    func settingsView() -> some View {
-        let config = self.config
-
-        return PluginSettingToggle(
-            "Datos por ISBN",
-            isOn: Binding(
-                get: { config.enableISBNLookup },
-                set: { config.enableISBNLookup = $0 }
-            )
-        )
     }
 }
 #endif
