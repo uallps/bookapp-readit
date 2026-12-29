@@ -213,8 +213,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           # El .exe necesita las DLL del runtime de Swift: van en la misma carpeta.
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item .build/release/ReadIt.exe dist/
-          Copy-Item -Recurse .build/release/*.resources dist/    # recursos de SwiftOpenUI
+          # La carpeta real de la compilación (.build/release es un enlace, y el comodín
+          # *.resources no encuentra nada a través de él: el zip salía sin recursos).
+          $bin = swift build -c release --product ReadIt @traits --show-bin-path
+          Copy-Item "$bin/ReadIt.exe" dist/
+          # Recursos de SwiftOpenUI y de ReadIt (iconos, búho): sin ellos la app se cierra al abrir
+          # en cualquier PC que no sea el de la compilación.
+          Get-ChildItem -Path $bin -Directory -Filter *.resources |
+            ForEach-Object { Copy-Item -Recurse $_.FullName dist/ }
+          foreach ($r in "SwiftOpenUI_SwiftOpenUISymbols.resources", "ReadIt_ReadIt.resources") {
+            if (-not (Test-Path "dist/$r")) { Write-Error "Falta $r en el paquete"; exit 1 }
+          }
           $swiftCore = (Get-Command swiftCore.dll).Source
           Copy-Item "$(Split-Path $swiftCore)/*.dll" dist/
           Compress-Archive -Path dist/* `
